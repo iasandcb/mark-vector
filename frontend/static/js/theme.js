@@ -8,7 +8,7 @@
 
 export const THEME_STORAGE_KEY = "mark-vector:theme";
 export const THEME_CHOICES = ["system", "light", "dark"];
-export const THEME_COLORS = { light: "#f4f6f5", dark: "#101c18" };
+export const THEME_COLORS = { light: "#f4f6f5", dark: "#111111" };
 
 const LABELS = {
   en: { label: "Theme", system: "System", light: "Light", dark: "Dark" },

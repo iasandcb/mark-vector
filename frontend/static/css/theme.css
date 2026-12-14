@@ -3,8 +3,9 @@
    mark-vector:theme: system | light | dark). System follows the OS and is
    the default. Text sizes stay on --font-scale; this file only changes color.
 
-   Dark text is lighter than the light theme's muted greens so contrast goes
-   up, not down. Print forces black on white. */
+   The dark palette is neutral gray. Hue stays only on status (recording,
+   errors, warnings, and the connected/saved greens). Contrast stays at
+   least as high as the previous dark palette. Print forces black on white. */
 :root {
   color-scheme: light;
   --bg: #f4f6f5;
@@ -139,82 +140,87 @@
 
 html[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #101c18;
-  --panel: #1b2e27;
-  --sidebar: #15241f;
-  --border: #4a6b5c;
-  --border-strong: #7d9a8a;
-  --text: #f4fbf7;
-  --text-secondary: #d5e6dc;
-  --muted: #c9ddd2;
-  --subtle: #b7cec3;
-  --faint: #b7cec3;
-  --accent: #7dceb0;
-  --accent-hover: #9fe3c6;
-  --accent-contrast: #102018;
-  --accent-soft: #1e4034;
-  --active-bg: #234a3c;
-  --active-text: #c8f3dc;
-  --code-bg: #12261f;
-  --code-text: #c8f3dc;
-  --code-border: #3e5c4e;
-  --prose: #e7f3ec;
-  --prose-heading: #f7fcf9;
-  --quote-border: #6ea88a;
-  --quote-bg: #163028;
-  --quote-text: #d7eee2;
-  --th-bg: #1a3329;
-  --hover: #243e34;
-  --active-hover: #2c5646;
-  --row-active-bg: #234a3c;
-  --pressed-border: #4d8f72;
-  --pressed-hover: #2c5646;
-  --hover-border: #6d907e;
-  --toolbar: #142820;
-  --status-bg: #142820;
-  --status-line: #c9ddd2;
-  --preview-bg: #162820;
-  --segment: #12241c;
-  --segment-text: #c9ddd2;
-  --segment-active: #f4fbf7;
-  --search-bg: #1b2e27cc;
-  --search-border: #4d6e5e;
-  --search-border-hover: #7d9a8a;
-  --count-bg: #243e34;
-  --count-text: #d5e8dc;
-  --primary-strong: #9fe3c6;
-  --primary-strong-hover: #c6f0dc;
-  --primary-strong-text: #102018;
-  --icon: #d0e4d8;
-  --label: #c5d9ce;
-  --gutter: #b7cec3;
-  --placeholder: #b7cec3;
-  --readonly: #142820;
-  --filename-mark: #7d9a8a;
+  --bg: #111111;
+  --panel: #1c1c1c;
+  --sidebar: #161616;
+  --border: #4d4d4d;
+  --border-strong: #8f8f8f;
+  --text: #f5f5f5;
+  --text-secondary: #e4e4e4;
+  --muted: #d4d4d4;
+  --subtle: #c8c8c8;
+  --faint: #c8c8c8;
+  --accent: #f0f0f0;
+  --accent-hover: #ffffff;
+  --accent-contrast: #111111;
+  --accent-soft: #2a2a2a;
+  --active-bg: #333333;
+  --active-text: #f0f0f0;
+  --code-bg: #141414;
+  --code-text: #e8e8e8;
+  --code-border: #3a3a3a;
+  --prose: #eeeeee;
+  --prose-heading: #fafafa;
+  --quote-border: #8f8f8f;
+  --quote-bg: #242424;
+  --quote-text: #e8e8e8;
+  --th-bg: #242424;
+  --hover: #2a2a2a;
+  --active-hover: #3d3d3d;
+  --row-active-bg: #333333;
+  --pressed-border: #a3a3a3;
+  --pressed-hover: #3d3d3d;
+  --hover-border: #7a7a7a;
+  --toolbar: #161616;
+  --status-bg: #161616;
+  --status-line: #d4d4d4;
+  --preview-bg: #181818;
+  --segment: #141414;
+  --segment-text: #d4d4d4;
+  --segment-active: #f5f5f5;
+  --search-bg: #1c1c1ccc;
+  --search-border: #4d4d4d;
+  --search-border-hover: #8f8f8f;
+  --count-bg: #2a2a2a;
+  --count-text: #e4e4e4;
+  --primary-strong: #ffffff;
+  --primary-strong-hover: #e4e4e4;
+  --primary-strong-text: #111111;
+  --icon: #dcdcdc;
+  --label: #d6d6d6;
+  --gutter: #c8c8c8;
+  --placeholder: #c8c8c8;
+  --readonly: #161616;
+  --filename-mark: #8a8a8a;
   --saved: #8ee0b0;
   --unsaved: #f0c27a;
-  --sep: #7d9486;
-  --disclosure: #b7cec3;
-  --badge: #b7cec3;
-  --badge-border: #5d7f6e;
-  --badge-user: #b9cceb;
-  --badge-user-border: #6d88a8;
-  --badge-assistant: #b7e0c6;
-  --badge-assistant-border: #5d8f72;
-  --badge-active-border: #8fd9b8;
-  --command-border: #2c463b;
-  --selection: #2c6b52;
-  --selection-text: #f4fbf7;
+  --sep: #737373;
+  --disclosure: #c8c8c8;
+  --badge: #c8c8c8;
+  --badge-border: #6e6e6e;
+  --badge-user: #d4d4d4;
+  --badge-user-border: #8f8f8f;
+  --badge-assistant: #d4d4d4;
+  --badge-assistant-border: #8f8f8f;
+  --badge-active-border: #f0f0f0;
+  --command-border: #333333;
+  --selection: #595959;
+  --selection-text: #ffffff;
   --overlay: rgb(0 0 0 / 48%);
-  --dialog-border: #5d7f6e;
+  --dialog-border: #6e6e6e;
   --shadow: 0 16px 50px -12px rgb(0 0 0 / 55%);
   --pane-shadow: 0 2px 8px rgb(0 0 0 / 35%);
   --accent-shadow: 0 2px 8px rgb(0 0 0 / 35%);
   --segment-shadow: 0 1px 4px rgb(0 0 0 / 40%);
   --nav-shadow: 0 1px 3px rgb(0 0 0 / 40%);
   --sheet-shadow: 0 6px 12px rgb(0 0 0 / 35%);
-  --ring: #8fd9b8;
-  --focus: #7dceb066;
+  --ring: #f0f0f0;
+  --focus: #ffffff73;
+  --mark: #d0d0d0;
+  --mark-text: #111111;
+  --role-exchange: #d4d4d4;
+  --role-assistant: #e6e6e6;
+  --role-system: #f0f0f0;
   --danger: #ffb4b4;
   --danger-solid: #dc2626;
   --danger-hot: #ef4444;
@@ -232,40 +238,46 @@ html[data-theme="dark"] {
   --live-off: #f07171;
   --live-on: #4ade80;
   --burnt: #c2410c;
-  --drop-halo: #101c18;
+  --drop-halo: #111111;
   --meter-warn: #f0a35a;
   --done: #8ee0b0;
-  --mobile-bar: #101c18;
-  --mobile-tab: #c9ddd2;
-  --input-bg: #12241c;
-  --shared-bg: #101c18;
-  --band: #132a22;
-  --login-bg: radial-gradient(ellipse at 50% 35%, #1a3329, #101c18 65%);
-  --welcome-bg: radial-gradient(ellipse at 50% 40%, #1a3329 0, #101c18 68%);
-  --sheet-border: #3e5c4e;
-  --sheet-back: #1a3329;
-  --sheet-front: #243e34;
-  --sheet-line: #4d6b5c;
-  --sheet-icon: #8fd9b8;
-  --spark-bg: #1e4034;
-  --spark-border: #1b2e27;
-  --welcome-eyebrow: #9dccb4;
-  --welcome-title: #f4fbf7;
-  --welcome-body: #c9ddd2;
-  --welcome-open: #c9ddd2;
-  --welcome-note: #b7cec3;
-  --empty-text: #c9ddd2;
-  --empty-border: #3e5c4e;
-  --empty-bg: #15241f;
-  --empty-title: #e7f3ec;
-  --scrollbar-thumb: #6e9482;
-  --theme-color: #101c18;
+  --mobile-bar: #111111;
+  --mobile-tab: #d4d4d4;
+  --input-bg: #141414;
+  --shared-bg: #111111;
+  --band: #1a1a1a;
+  --login-bg: radial-gradient(ellipse at 50% 35%, #1e1e1e, #111111 65%);
+  --welcome-bg: radial-gradient(ellipse at 50% 40%, #1e1e1e 0, #111111 68%);
+  --sheet-border: #3a3a3a;
+  --sheet-back: #1a1a1a;
+  --sheet-front: #262626;
+  --sheet-line: #4d4d4d;
+  --sheet-icon: #e6e6e6;
+  --spark-bg: #2e2e2e;
+  --spark-border: #1c1c1c;
+  --welcome-eyebrow: #cccccc;
+  --welcome-title: #f5f5f5;
+  --welcome-body: #d4d4d4;
+  --welcome-open: #d4d4d4;
+  --welcome-note: #c8c8c8;
+  --empty-text: #d4d4d4;
+  --empty-border: #3a3a3a;
+  --empty-bg: #161616;
+  --empty-title: #eeeeee;
+  --scrollbar-thumb: #8a8a8a;
+  --theme-color: #111111;
 }
 
 html {
   background: var(--bg);
   color: var(--text);
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+/* Unstyled anchors otherwise pick up the browser's blue dark-mode link color.
+   Zero specificity so any later link rule still wins. Light theme is untouched. */
+html[data-theme="dark"] :where(a) {
+  color: var(--accent);
 }
 
 ::selection {
