@@ -1,0 +1,341 @@
+/* Color tokens for every page. The boot script in each document head sets
+   html[data-theme] to "light" or "dark" before the first paint (saved choice
+   mark-vector:theme: system | light | dark). System follows the OS and is
+   the default. Text sizes stay on --font-scale; this file only changes color.
+
+   The dark palette is neutral gray. Hue stays only on status (recording,
+   errors, warnings, and the connected/saved greens). Contrast stays at
+   least as high as the previous dark palette. Print forces black on white. */
+:root {
+  color-scheme: light;
+  --bg: #f4f6f5;
+  --panel: #ffffff;
+  --sidebar: #f2f5f3;
+  --border: #e2e8e5;
+  --border-strong: #bdcec4;
+  --text: #202e2b;
+  --text-secondary: #42534b;
+  --muted: #6a7974;
+  --subtle: #89968f;
+  --faint: #a2afa5;
+  --accent: #176b5b;
+  --accent-hover: #105344;
+  --accent-contrast: #ffffff;
+  --accent-soft: #e6f0eb;
+  --active-bg: #e6f0eb;
+  --active-text: #1d6048;
+  --code-bg: #f2f5f3;
+  --code-text: #416e53;
+  --code-border: #e1e9e2;
+  --prose: #35433a;
+  --prose-heading: #253c2e;
+  --quote-border: #a2c1ac;
+  --quote-bg: #f0f6f1;
+  --quote-text: #65816c;
+  --th-bg: #eff5f0;
+  --hover: #e7ede8;
+  --active-hover: #d8e7de;
+  --row-active-bg: #e0ece4;
+  --pressed-border: #bed3c6;
+  --pressed-hover: #d9e9df;
+  --hover-border: #bccdc2;
+  --toolbar: #f7f9f7;
+  --status-bg: #fdfefd;
+  --status-line: #69796e;
+  --preview-bg: #fcfdfc;
+  --segment: #f1f4f1;
+  --segment-text: #66786a;
+  --segment-active: #2d4e3a;
+  --search-bg: #ffffffa6;
+  --search-border: #dce4df;
+  --search-border-hover: #b4c9bd;
+  --count-bg: #e5ebe7;
+  --count-text: #5a7063;
+  --primary-strong: #263e35;
+  --primary-strong-hover: #17362a;
+  --primary-strong-text: #ffffff;
+  --icon: #6f8175;
+  --label: #6d7e72;
+  --gutter: #a6b7ac;
+  --placeholder: #8c9a91;
+  --readonly: #fbfcfb;
+  --filename-mark: #a0b7a9;
+  --saved: #6c9e81;
+  --unsaved: #bd914a;
+  --sep: #b2bcb5;
+  --disclosure: #839389;
+  --badge: #83978a;
+  --badge-border: #cedbd1;
+  --badge-user: #627e9d;
+  --badge-user-border: #c9d6e1;
+  --badge-assistant: #537a62;
+  --badge-assistant-border: #c3d5c8;
+  --badge-active-border: #9cbeaa;
+  --command-border: #edf0ed;
+  --selection: #d9ece1;
+  --selection-text: #173e31;
+  --overlay: #152c2354;
+  --dialog-border: #d5e2d9;
+  --shadow: 0 16px 50px -12px rgb(25 48 39 / 16%);
+  --pane-shadow: 0 2px 5px #1e3a2803;
+  --accent-shadow: 0 2px 6px #164e3720;
+  --segment-shadow: 0 1px 4px #193a2610;
+  --nav-shadow: 0 1px 3px #142f1e08;
+  --sheet-shadow: 0 6px 12px #244a3610;
+  --ring: #68a995;
+  --focus: #176b5b33;
+  --mark: #fde68a;
+  --mark-text: #1c2418;
+  --danger: #b91c1c;
+  --danger-solid: #b91c1c;
+  --danger-hot: #dc2626;
+  --on-solid: #ffffff;
+  --ok: #15803d;
+  --ok-solid: #15803d;
+  --warn: #a16207;
+  --warn-strong: #ca8a04;
+  --warn-solid: #a16207;
+  --warn-bg: #fff6df;
+  --warn-border: #e7c27a;
+  --warn-ink: #6a4b10;
+  --warn-badge: #8a5a00;
+  --warn-badge-bg: #fff1cc;
+  --info: #2563eb;
+  --live-off: #b91c1c;
+  --live-on: #15803d;
+  --burnt: #9a3412;
+  --drop-halo: #ffffff;
+  --meter-warn: #b45309;
+  --done: #1d6048;
+  --role-exchange: #4b5da3;
+  --role-assistant: #3a8a5f;
+  --role-system: #8b5cf6;
+  --mobile-bar: #fbfdfb;
+  --mobile-tab: #6e8173;
+  --input-bg: #fbfdfb;
+  --shared-bg: #fdfefd;
+  --band: #eaf1ed;
+  --login-bg: radial-gradient(ellipse at 50% 35%, #e9f2ec, #f4f6f5 65%);
+  --welcome-bg: radial-gradient(ellipse at 50% 40%, #f5faf7 0, #fff 68%);
+  --sheet-border: #ccded3;
+  --sheet-back: #edf4ef;
+  --sheet-front: #ffffff;
+  --sheet-line: #d8e4dc;
+  --sheet-icon: #679681;
+  --spark-bg: #e3efe8;
+  --spark-border: #ffffff;
+  --welcome-eyebrow: #547360;
+  --welcome-title: #2c4337;
+  --welcome-body: #68776e;
+  --welcome-open: #6a7e70;
+  --welcome-note: #728378;
+  --empty-text: #6c7e70;
+  --empty-border: #e4eae5;
+  --empty-bg: #f6f9f6;
+  --empty-title: #627466;
+  --scrollbar-thumb: #8fa399;
+  --scrollbar-track: transparent;
+  --theme-color: #f4f6f5;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #111111;
+  --panel: #1c1c1c;
+  --sidebar: #161616;
+  --border: #4d4d4d;
+  --border-strong: #8f8f8f;
+  --text: #f5f5f5;
+  --text-secondary: #e4e4e4;
+  --muted: #d4d4d4;
+  --subtle: #c8c8c8;
+  --faint: #c8c8c8;
+  --accent: #f0f0f0;
+  --accent-hover: #ffffff;
+  --accent-contrast: #111111;
+  --accent-soft: #2a2a2a;
+  --active-bg: #333333;
+  --active-text: #f0f0f0;
+  --code-bg: #141414;
+  --code-text: #e8e8e8;
+  --code-border: #3a3a3a;
+  --prose: #eeeeee;
+  --prose-heading: #fafafa;
+  --quote-border: #8f8f8f;
+  --quote-bg: #242424;
+  --quote-text: #e8e8e8;
+  --th-bg: #242424;
+  --hover: #2a2a2a;
+  --active-hover: #3d3d3d;
+  --row-active-bg: #333333;
+  --pressed-border: #a3a3a3;
+  --pressed-hover: #3d3d3d;
+  --hover-border: #7a7a7a;
+  --toolbar: #161616;
+  --status-bg: #161616;
+  --status-line: #d4d4d4;
+  --preview-bg: #181818;
+  --segment: #141414;
+  --segment-text: #d4d4d4;
+  --segment-active: #f5f5f5;
+  --search-bg: #1c1c1ccc;
+  --search-border: #4d4d4d;
+  --search-border-hover: #8f8f8f;
+  --count-bg: #2a2a2a;
+  --count-text: #e4e4e4;
+  --primary-strong: #ffffff;
+  --primary-strong-hover: #e4e4e4;
+  --primary-strong-text: #111111;
+  --icon: #dcdcdc;
+  --label: #d6d6d6;
+  --gutter: #c8c8c8;
+  --placeholder: #c8c8c8;
+  --readonly: #161616;
+  --filename-mark: #8a8a8a;
+  --saved: #8ee0b0;
+  --unsaved: #f0c27a;
+  --sep: #737373;
+  --disclosure: #c8c8c8;
+  --badge: #c8c8c8;
+  --badge-border: #6e6e6e;
+  --badge-user: #d4d4d4;
+  --badge-user-border: #8f8f8f;
+  --badge-assistant: #d4d4d4;
+  --badge-assistant-border: #8f8f8f;
+  --badge-active-border: #f0f0f0;
+  --command-border: #333333;
+  --selection: #595959;
+  --selection-text: #ffffff;
+  --overlay: rgb(0 0 0 / 48%);
+  --dialog-border: #6e6e6e;
+  --shadow: 0 16px 50px -12px rgb(0 0 0 / 55%);
+  --pane-shadow: 0 2px 8px rgb(0 0 0 / 35%);
+  --accent-shadow: 0 2px 8px rgb(0 0 0 / 35%);
+  --segment-shadow: 0 1px 4px rgb(0 0 0 / 40%);
+  --nav-shadow: 0 1px 3px rgb(0 0 0 / 40%);
+  --sheet-shadow: 0 6px 12px rgb(0 0 0 / 35%);
+  --ring: #f0f0f0;
+  --focus: #ffffff73;
+  --mark: #d0d0d0;
+  --mark-text: #111111;
+  --role-exchange: #d4d4d4;
+  --role-assistant: #e6e6e6;
+  --role-system: #f0f0f0;
+  --danger: #ffb4b4;
+  --danger-solid: #dc2626;
+  --danger-hot: #ef4444;
+  --ok: #8ee0b0;
+  --ok-solid: #4ade80;
+  --warn: #ffd0a8;
+  --warn-strong: #f0c27a;
+  --warn-solid: #a16207;
+  --warn-bg: #3a2e12;
+  --warn-border: #a6843a;
+  --warn-ink: #ffe7b0;
+  --warn-badge: #ffe7b0;
+  --warn-badge-bg: #3a2e12;
+  --info: #b9d0ff;
+  --live-off: #f07171;
+  --live-on: #4ade80;
+  --burnt: #c2410c;
+  --drop-halo: #111111;
+  --meter-warn: #f0a35a;
+  --done: #8ee0b0;
+  --mobile-bar: #111111;
+  --mobile-tab: #d4d4d4;
+  --input-bg: #141414;
+  --shared-bg: #111111;
+  --band: #1a1a1a;
+  --login-bg: radial-gradient(ellipse at 50% 35%, #1e1e1e, #111111 65%);
+  --welcome-bg: radial-gradient(ellipse at 50% 40%, #1e1e1e 0, #111111 68%);
+  --sheet-border: #3a3a3a;
+  --sheet-back: #1a1a1a;
+  --sheet-front: #262626;
+  --sheet-line: #4d4d4d;
+  --sheet-icon: #e6e6e6;
+  --spark-bg: #2e2e2e;
+  --spark-border: #1c1c1c;
+  --welcome-eyebrow: #cccccc;
+  --welcome-title: #f5f5f5;
+  --welcome-body: #d4d4d4;
+  --welcome-open: #d4d4d4;
+  --welcome-note: #c8c8c8;
+  --empty-text: #d4d4d4;
+  --empty-border: #3a3a3a;
+  --empty-bg: #161616;
+  --empty-title: #eeeeee;
+  --scrollbar-thumb: #8a8a8a;
+  --theme-color: #111111;
+}
+
+html {
+  background: var(--bg);
+  color: var(--text);
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+/* Unstyled anchors otherwise pick up the browser's blue dark-mode link color.
+   Zero specificity so any later link rule still wins. Light theme is untouched. */
+html[data-theme="dark"] :where(a) {
+  color: var(--accent);
+}
+
+::selection {
+  background: var(--selection);
+  color: var(--selection-text);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 99px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+}
+
+dialog {
+  background: var(--panel);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+.katex,
+.katex-html {
+  color: inherit;
+}
+
+.cm-editor .cm-selectionBackground,
+.cm-editor.cm-focused .cm-selectionBackground {
+  background-color: var(--selection) !important;
+}
+.cm-editor .cm-cursor,
+.cm-editor .cm-dropCursor {
+  border-left-color: var(--text) !important;
+}
+
+@media print {
+  html,
+  html[data-theme="dark"] {
+    color-scheme: light;
+    --bg: #fff;
+    --panel: #fff;
+    --sidebar: #fff;
+    --preview-bg: #fff;
+    --text: #000;
+    --text-secondary: #000;
+    --prose: #000;
+    --prose-heading: #000;
+    --muted: #333;
+    --quote-text: #333;
+    --code-text: #000;
+    --code-bg: #f4f4f4;
+    --border: #ccc;
+    --theme-color: #fff;
+  }
+}

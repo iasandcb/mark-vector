@@ -1,17 +1,15 @@
-/* The same teal identity across the introduction, sign-in and shared pages. */
+/* The same teal identity across the introduction, sign-in and shared pages.
+   Colors come from theme.css. Landing does not load style.css, so the type
+   scale is repeated here. */
 :root {
-  /* Same knob as style.css. Landing does not load that sheet. */
   --font-scale: 1.1;
-  --accent: #176b5b;
-  --accent-soft: #e6f0eb;
-  --accent-contrast: #fff;
 }
 body {
   -webkit-font-smoothing: antialiased;
   font-size: calc(1rem * var(--font-scale));
 }
 button, input, select { font-family: inherit; }
-:where(a, button, input, select):focus-visible { outline: 2px solid #609f89; outline-offset: 4px; }
+:where(a, button, input, select):focus-visible { outline: 2px solid var(--ring); outline-offset: 4px; }
 .landing-page .wrap { max-width: 1120px; padding-inline: 32px; }
 .landing-page header.top { padding-block: 27px; }
 .brand { display: flex; align-items: center; gap: 10px; font-size: calc(20px * var(--font-scale)); letter-spacing: -.6px; }
@@ -22,7 +20,7 @@ button, input, select { font-family: inherit; }
 .landing-page .hero p.lede { max-width: 690px; font-size: calc(16px * var(--font-scale)); line-height: 1.85; margin-bottom: 30px; }
 .landing-page .btn { font-size: calc(13px * var(--font-scale)); font-weight: 550; border-radius: 7px; padding: 12px 19px; transition: background-color 150ms, transform 150ms; }
 .landing-page .btn:hover { transform: translateY(-1px); }
-.landing-page .btn-primary:hover { background: #105344; }
+.landing-page .btn-primary:hover { background: var(--accent-hover); }
 .landing-page .btn-small { padding: 8px 13px; font-size: calc(12px * var(--font-scale)); }
 .landing-page .mock { margin-top: 55px; border-radius: 11px; box-shadow: 0 24px 60px -25px #23443230; }
 .mock-bar { align-items: center; justify-content: space-between; min-height: 42px; background: var(--panel); }
@@ -45,30 +43,30 @@ button, input, select { font-family: inherit; }
 .landing-page .card .ui-icon { width: 17px; height: 17px; }
 .landing-page .card h3 { font-size: calc(15px * var(--font-scale)); font-weight: 600; margin: 0 0 10px; }
 .landing-page .card p, .landing-page .steps, .landing-page .checks { font-size: calc(13px * var(--font-scale)); line-height: 1.9; color: var(--muted); }
-.landing-page #chatgpt { background: #eaf1ed; }
+.landing-page #chatgpt { background: var(--band); }
 .landing-page footer { font-size: calc(11px * var(--font-scale)); padding-block: 28px; line-height: 1.8; }
-.login-page { background: radial-gradient(ellipse at 50% 35%, #e9f2ec, #f4f6f5 65%); padding: 20px; min-height: 100dvh; height: auto; }
-.login-page .login-card { width: 380px; max-width: 100%; border-color: #dfe8e1; border-radius: 16px; padding: 40px 34px 28px; box-shadow: 0 15px 50px -20px #1a44352b; }
+.login-page { background: var(--login-bg); padding: 20px; min-height: 100dvh; height: auto; }
+.login-page .login-card { width: 380px; max-width: 100%; border-color: var(--border); border-radius: 16px; padding: 40px 34px 28px; box-shadow: var(--shadow); }
 .login-brand { display: inline-flex; margin-bottom: 17px; border-radius: 13px; }
 .login-page .login-card h1 { font-size: calc(25px * var(--font-scale)); letter-spacing: -.8px; font-weight: 600; margin-bottom: 8px; }
 .login-intro { font-size: calc(13px * var(--font-scale)); color: var(--muted); margin: 0 0 28px; }
 .login-page .google-btn { width: 100%; border-radius: 7px; padding: 12px 18px; font-size: calc(13px * var(--font-scale)); }
 .login-page .passcode-form { gap: 9px; }
-.login-page .passcode-input { flex: 1; min-width: 0; border-color: #d7e2d9; background: #fbfdfb; color: var(--text); border-radius: 7px; padding: 12px; font-size: calc(20px * var(--font-scale)); }
+.login-page .passcode-input { flex: 1; min-width: 0; border-color: var(--border-strong); background: var(--input-bg); color: var(--text); border-radius: 7px; padding: 12px; font-size: calc(20px * var(--font-scale)); }
 .login-page .passcode-btn { padding-inline: 20px; border-radius: 7px; font-size: calc(13px * var(--font-scale)); }
 .login-page .login-empty { padding: 14px 8px; border: 1px solid var(--border); border-radius: 7px; background: var(--bg); font-size: calc(12px * var(--font-scale)); line-height: 1.8; }
 .login-page .lang-select { padding: 6px 9px; border-color: transparent; background: transparent; }
-.shared-page { background: #fdfefd; }
+.shared-page { background: var(--shared-bg); }
 .shared-page .public-page { max-width: 800px; padding: 45px 32px 90px; }
 .shared-page .public-header { margin-bottom: 37px; padding-bottom: 17px; }
 .shared-page .public-filename { font-family: inherit; font-size: calc(12px * var(--font-scale)); }
-.shared-page .markdown-body { color: #35433a; font-size: calc(16px * var(--font-scale)); line-height: 1.9; }
-.shared-page .markdown-body h1, .shared-page .markdown-body h2, .shared-page .markdown-body h3 { letter-spacing: -.6px; line-height: 1.45; font-weight: 600; color: #243e30; }
+.shared-page .markdown-body { color: var(--prose); font-size: calc(16px * var(--font-scale)); line-height: 1.9; }
+.shared-page .markdown-body h1, .shared-page .markdown-body h2, .shared-page .markdown-body h3 { letter-spacing: -.6px; line-height: 1.45; font-weight: 600; color: var(--prose-heading); }
 .shared-page .markdown-body h1 { font-size: calc(34px * var(--font-scale)); }
 .shared-page .markdown-body h2 { font-size: calc(26px * var(--font-scale)); margin-top: 1.7em; }
 .shared-page .markdown-body a { color: var(--accent); text-underline-offset: 3px; }
 .shared-page .markdown-body pre { border: 1px solid var(--border); border-radius: 8px; padding: 18px; font-size: calc(13px * var(--font-scale)); line-height: 1.7; }
-.shared-page .markdown-body blockquote { border-color: #a9c9b5; color: var(--muted); }
+.shared-page .markdown-body blockquote { border-color: var(--quote-border); color: var(--quote-text); }
 .shared-page .markdown-body th, .shared-page .markdown-body td { padding: 10px 14px; }
 /* Slideshow sizing and print pagination keep their own source rules. */
 .shared-page.slides-mode .markdown-body { font-size: inherit; }
@@ -101,11 +99,9 @@ button, input, select { font-family: inherit; }
   .shared-page .public-page { padding: 26px 23px 70px; }
   .shared-page .markdown-body { font-size: calc(17px * var(--font-scale)); }
 }
-@media (prefers-color-scheme: dark) {
-  .landing-page { --accent: #72c7a8; --accent-soft: #203d30; --accent-contrast: #10251e; }
-  .landing-page #chatgpt { background: #132a21; }
-  .landing-page .btn-primary:hover { background: #90d6bc; }
-}
+.landing-page .theme-select { font-size: calc(13px * var(--font-scale)); }
+.login-page .lang-select-row { display: flex; justify-content: center; align-items: center; gap: 12px; }
+.shared-page .theme-select { font-size: calc(12px * var(--font-scale)); background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 4px 6px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; }
 }

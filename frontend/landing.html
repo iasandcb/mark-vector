@@ -7,32 +7,24 @@
   <meta name="description" content="mark-vector is a writing-first LLM client where every prompt and every reply is a complete Markdown document, with first-class math, per-turn model choice, and sign in with ChatGPT.">
   <meta property="og:title" content="mark-vector">
   <meta property="og:description" content="A Markdown-native LLM workspace: every turn is a document.">
+  <meta name="theme-color" content="#f4f6f5">
+  <script>
+    (function () {
+      var key = "mark-vector:theme";
+      var choice = "system";
+      try { choice = localStorage.getItem(key) || "system"; } catch (e) {}
+      if (choice !== "light" && choice !== "dark") choice = "system";
+      var dark = choice === "dark" || (choice === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+      var root = document.documentElement;
+      root.dataset.theme = dark ? "dark" : "light";
+      root.dataset.themeChoice = choice;
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute("content", dark ? "#111111" : "#f4f6f5");
+    })();
+  </script>
   <link rel="icon" type="image/svg+xml" href="/static/images/mark.svg">
+  <link rel="stylesheet" href="/static/css/theme.css">
   <style>
-    :root {
-      --bg: #f4f6f5;
-      --panel: #ffffff;
-      --border: #e2e8e5;
-      --text: #202e2b;
-      --muted: #6a7974;
-      --accent: #176b5b;
-      --accent-soft: #e6f0eb;
-      --accent-contrast: #ffffff;
-      --code-bg: #f2f5f3;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #10251e;
-        --panel: #183028;
-        --border: #2e493c;
-        --text: #e6f1eb;
-        --muted: #adc1b4;
-        --accent: #72c7a8;
-        --accent-soft: #203d30;
-        --accent-contrast: #10251e;
-        --code-bg: #203c30;
-      }
-    }
     * { box-sizing: border-box; }
     html { -webkit-text-size-adjust: 100%; }
     body {
@@ -141,6 +133,7 @@
     <header class="top">
       <a class="brand" href="/about"><img src="/static/images/mark.svg" width="32" height="32" alt="">mark-vector</a>
       <nav class="top-actions">
+        <span id="theme-select-slot"></span>
         <button class="lang-toggle" id="lang-toggle" type="button">한국어</button>
         <a class="btn btn-ghost btn-small" href="/login"><span class="en">Sign in</span><span class="ko">로그인</span></a>
       </nav>
@@ -303,7 +296,14 @@ the matrix is singular…</pre>
 
   <script type="module">
     import { mountIcons } from "/static/js/icons.js";
+    import { createThemeSelect, relabelThemeSelect } from "/static/js/theme.js";
     mountIcons();
+    const themeSelect = createThemeSelect(null, document.body.dataset.lang || "en");
+    themeSelect.className = "theme-select lang-toggle";
+    document.getElementById("theme-select-slot").appendChild(themeSelect);
+    document.getElementById("lang-toggle").addEventListener("click", () => {
+      relabelThemeSelect(themeSelect, document.body.dataset.lang);
+    });
   </script>
   <script>
     (function () {

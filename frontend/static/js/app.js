@@ -38,6 +38,7 @@ import {
   firstH1Heading,
 } from "./markdown.js";
 import { t, getLanguage, applyStaticTranslations, createLanguageSelect, exchangeHeadingRole } from "./i18n.js";
+import { createThemeSelect } from "./theme.js";
 import { createEditor } from "./editor.js";
 import { createEditorEnterController } from "./editor-enter.mjs";
 import { createArrowEcho, createModifierLatch, editorArrowPlan } from "./editor-arrow.mjs";
@@ -137,6 +138,7 @@ const el = {
   previewExpandBtn: document.getElementById("preview-expand-btn"),
   authInfo: document.getElementById("auth-info"),
   langSelectSlot: document.getElementById("lang-select-slot"),
+  themeSelectSlot: document.getElementById("theme-select-slot"),
   globalCustomSymbolsRow: document.getElementById("global-custom-symbols-row"),
   globalSpokenMathRow: document.getElementById("global-spoken-math-row"),
   sessionTree: document.getElementById("session-tree"),
@@ -10109,6 +10111,7 @@ discussionPane = mountDiscussion({
   // placeholder (index.html carries only the data-i18n-placeholder key).
   el.editor.setPlaceholder(t("editor.placeholder"));
   el.editorB.setPlaceholder(t("editor.placeholder"));
+  el.themeSelectSlot.appendChild(createThemeSelect(t));
   el.langSelectSlot.appendChild(createLanguageSelect());
   loadAuthInfo();
   // Not awaited: the tree and the open document don't need the model list,
