@@ -1,17 +1,9 @@
 :root {
   /* One knob for UI type: about +10% (1–2px on the 10–16px text).
      Hard-coded sizes are calc(Npx * var(--font-scale)). Widths that
-     use rem stay on the user-agent root so bars and controls do not grow. */
+     use rem stay on the user-agent root so bars and controls do not grow.
+     Colors live in theme.css so light and dark share one set of tokens. */
   --font-scale: 1.1;
-  --bg: #f4f6f5;
-  --panel: #ffffff;
-  --border: #e2e8e5;
-  --text: #202e2b;
-  --muted: #6a7974;
-  --accent: #176b5b;
-  --accent-contrast: #ffffff;
-  --active-bg: #e6f0eb;
-  --code-bg: #f2f5f3;
 }
 
 * {
@@ -281,7 +273,7 @@ body {
 
 .warning {
   font-size: calc(12px * var(--font-scale));
-  color: #b91c1c;
+  color: var(--danger);
   margin: 0;
 }
 
@@ -320,13 +312,13 @@ body {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #b91c1c;
+  background: var(--live-off);
   flex-shrink: 0;
   transition: background 200ms ease;
 }
 
 .live-status-dot.connected {
-  background: #15803d;
+  background: var(--live-on);
 }
 
 .glasses-toolbar-label {
@@ -645,15 +637,15 @@ body.row-dragging {
 }
 
 .doc-role-badge.role-exchange {
-  background: #4b5da3;
+  background: var(--role-exchange);
 }
 
 .doc-role-badge.role-user {
-  background: #4b5da3;
+  background: var(--role-exchange);
 }
 
 .doc-role-badge.role-assistant {
-  background: #3a8a5f;
+  background: var(--role-assistant);
 }
 
 .doc-role-badge.role-draft {
@@ -661,7 +653,7 @@ body.row-dragging {
 }
 
 .doc-role-badge.role-system {
-  background: #8b5cf6;
+  background: var(--role-system);
 }
 
 .doc-filename {
@@ -736,7 +728,7 @@ body.row-dragging {
 }
 
 .row-menu-item.danger {
-  color: #b91c1c;
+  color: var(--danger);
 }
 
 .row-menu-icon {
@@ -907,7 +899,7 @@ body.row-dragging {
 /* Tinted when a microphone other than the default is picked; striped amber
    when that one isn't plugged in (the default is used meanwhile). */
 .dictation-mic.chosen { background: color-mix(in srgb, var(--accent) 18%, var(--panel)); }
-.dictation-mic.missing { background: repeating-linear-gradient(45deg, #fde68a 0 4px, var(--panel) 4px 8px); }
+.dictation-mic.missing { background: repeating-linear-gradient(45deg, var(--mark) 0 4px, var(--panel) 4px 8px); }
 
 /* A drawn dot rather than "⏺", which iOS shows as a grey emoji that no
    colour reaches: an outline when off, solid red when on. */
@@ -925,23 +917,23 @@ body.row-dragging {
   box-sizing: border-box;
 }
 .dictation-record[aria-pressed="true"] .rec-dot {
-  background: #dc2626;
-  border-color: #dc2626;
+  background: var(--danger-hot);
+  border-color: var(--danger-hot);
 }
 .dictation-record.recording {
-  background: #b91c1c;
-  border-color: #b91c1c;
-  color: #ffffff;
+  background: var(--danger-solid);
+  border-color: var(--danger-solid);
+  color: var(--on-solid);
   font-variant-numeric: tabular-nums;
   font-size: calc(11px * var(--font-scale));
   letter-spacing: -0.02em;
 }
-.dictation-record.recording.behind { background: #a16207; border-color: #a16207; }
+.dictation-record.recording.behind { background: var(--warn-solid); border-color: var(--warn-solid); }
 
 #dictation-btn.listening {
-  background: #b91c1c;
-  border-color: #b91c1c;
-  color: #ffffff;
+  background: var(--danger-solid);
+  border-color: var(--danger-solid);
+  color: var(--on-solid);
 }
 
 #dictation-btn.listening .btn-icon {
@@ -1161,7 +1153,7 @@ body.tab-dragging {
   background: var(--accent);
   border-radius: 2px;
   pointer-events: none;
-  box-shadow: 0 0 0 1px #fff;
+  box-shadow: 0 0 0 1px var(--drop-halo);
 }
 
 .pane-header {
@@ -1282,7 +1274,7 @@ body.tab-dragging {
   text-overflow: unset;
   white-space: normal;
   line-height: 1.35;
-  background: #9a3412;
+  background: var(--burnt);
 }
 .editor-commandbar:has(.tool-status.recording-failure),
 .editor-commandbar:has(#recording-retry-btn:not([hidden])) {
@@ -1292,9 +1284,9 @@ body.tab-dragging {
 .tool-status-retry {
   flex: 0 0 auto;
   border-radius: 999px;
-  background: #9a3412;
-  border: 1px solid #9a3412;
-  color: #fff;
+  background: var(--burnt);
+  border: 1px solid var(--burnt);
+  color: var(--on-solid);
   font-size: calc(12px * var(--font-scale));
   font-weight: 600;
   min-height: 28px;
@@ -1533,9 +1525,13 @@ body.tab-dragging {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
+html[data-theme="dark"] .markdown-body .task-list-item-checkbox:checked {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23102018' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
 .markdown-body mark {
-  background: #fde68a;
-  color: inherit;
+  background: var(--mark);
+  color: var(--mark-text);
   padding: 0 2px;
   border-radius: 2px;
 }
@@ -1545,7 +1541,7 @@ body.tab-dragging {
 }
 
 .markdown-body .error {
-  color: #b91c1c;
+  color: var(--danger);
 }
 
 .markdown-body table {
@@ -1580,7 +1576,7 @@ body.tab-dragging {
 }
 
 .markdown-body .math-error {
-  color: #b91c1c;
+  color: var(--danger);
   font-family: "SF Mono", Consolas, monospace;
   font-size: calc(13px * var(--font-scale));
 }
@@ -2098,14 +2094,14 @@ kbd.shortcut-key {
   gap: 8px;
 }
 .recordings-upload .secondary-btn { padding: 3px 10px; }
-.recordings-upload .recordings-progress.error { color: #b91c1c; }
+.recordings-upload .recordings-progress.error { color: var(--danger); }
 
 .recordings-empty {
   color: var(--muted);
   margin: 8px 0;
 }
 
-.recordings-empty.error { color: #b91c1c; }
+.recordings-empty.error { color: var(--danger); }
 
 .recordings-meta {
   display: flex;
@@ -2171,7 +2167,7 @@ kbd.shortcut-key {
 }
 .recordings-video .secondary-btn { padding: 3px 10px; }
 .recordings-video a { color: var(--accent); }
-.recordings-video-error { color: #b91c1c; }
+.recordings-video-error { color: var(--danger); }
 .recordings-video-transcript {
   flex-basis: 100%;
   margin: 0;
@@ -2241,8 +2237,8 @@ kbd.shortcut-key {
 }
 
 .transcribe-record.recording {
-  border-color: #dc2626;
-  color: #dc2626;
+  border-color: var(--danger-hot);
+  color: var(--danger);
   font-variant-numeric: tabular-nums;
 }
 
@@ -2278,7 +2274,7 @@ kbd.shortcut-key {
 }
 
 .transcribe-status.error {
-  color: #b91c1c;
+  color: var(--danger);
 }
 
 .transcribe-actions {
@@ -2531,8 +2527,9 @@ kbd.shortcut-key {
 }
 
 #analysis-run-btn.live-on {
-  background: #b91c1c;
-  border-color: #b91c1c;
+  background: var(--danger-solid);
+  border-color: var(--danger-solid);
+  color: var(--on-solid);
 }
 
 /* Live mode found something while the Evaluate tab wasn't showing it. */
@@ -2543,7 +2540,7 @@ kbd.shortcut-key {
   height: 7px;
   margin-left: 5px;
   border-radius: 50%;
-  background: #dc2626;
+  background: var(--danger-hot);
   vertical-align: 2px;
 }
 
@@ -2562,7 +2559,7 @@ kbd.shortcut-key {
 }
 
 .analysis-stale {
-  color: #176b5b;
+  color: var(--accent);
   font-weight: 600;
 }
 
@@ -2604,9 +2601,9 @@ kbd.shortcut-key {
   margin-bottom: 16px;
 }
 
-.analysis-verdict.verdict-sound { border-left-color: #15803d; }
-.analysis-verdict.verdict-minor_issues { border-left-color: #ca8a04; }
-.analysis-verdict.verdict-flawed { border-left-color: #b91c1c; }
+.analysis-verdict.verdict-sound { border-left-color: var(--ok); }
+.analysis-verdict.verdict-minor_issues { border-left-color: var(--warn-strong); }
+.analysis-verdict.verdict-flawed { border-left-color: var(--danger); }
 
 .analysis-verdict-line {
   display: flex;
@@ -2618,9 +2615,9 @@ kbd.shortcut-key {
   font-weight: 700;
 }
 
-.verdict-sound .analysis-verdict-badge { color: #15803d; }
-.verdict-minor_issues .analysis-verdict-badge { color: #a16207; }
-.verdict-flawed .analysis-verdict-badge { color: #b91c1c; }
+.verdict-sound .analysis-verdict-badge { color: var(--ok); }
+.verdict-minor_issues .analysis-verdict-badge { color: var(--warn); }
+.verdict-flawed .analysis-verdict-badge { color: var(--danger); }
 
 .analysis-score {
   margin-left: auto;
@@ -2649,14 +2646,14 @@ kbd.shortcut-key {
 
 .analysis-issue {
   border: 1px solid var(--border);
-  border-left: 4px solid #ca8a04;
+  border-left: 4px solid var(--warn-strong);
   border-radius: 8px;
   padding: 10px 12px;
 }
 
-.analysis-issue.severity-error { border-left-color: #b91c1c; }
-.analysis-issue.severity-suggestion { border-left-color: #2563eb; }
-.analysis-issue.severity-answer { border-left-color: #15803d; }
+.analysis-issue.severity-error { border-left-color: var(--danger); }
+.analysis-issue.severity-suggestion { border-left-color: var(--info); }
+.analysis-issue.severity-answer { border-left-color: var(--ok); }
 
 .analysis-issue.locatable {
   cursor: pointer;
@@ -2678,12 +2675,12 @@ kbd.shortcut-key {
   font-size: calc(11.5px * var(--font-scale));
   font-weight: 700;
   text-transform: uppercase;
-  color: #a16207;
+  color: var(--warn);
 }
 
-.severity-error .analysis-severity { color: #b91c1c; }
-.severity-suggestion .analysis-severity { color: #2563eb; }
-.severity-answer .analysis-severity { color: #15803d; }
+.severity-error .analysis-severity { color: var(--danger); }
+.severity-suggestion .analysis-severity { color: var(--info); }
+.severity-answer .analysis-severity { color: var(--ok); }
 
 /* The quoted document text, rendered (so its math shows as math) in a
    grey box - headings, lists and paragraphs flattened to one line's look. */
@@ -2829,7 +2826,7 @@ kbd.shortcut-key {
   box-sizing: border-box;
 }
 .audio-goto input[aria-invalid="true"] {
-  border-color: #b91c1c;
+  border-color: var(--danger);
 }
 .audio-goto .secondary-btn {
   touch-action: manipulation;
@@ -2840,7 +2837,7 @@ kbd.shortcut-key {
   max-width: 100%;
   min-width: 0;
   margin: 0;
-  color: #b91c1c;
+  color: var(--danger);
   font-size: calc(12px * var(--font-scale));
   overflow-wrap: anywhere;
 }

@@ -88,6 +88,7 @@ def editor_index_html() -> str:
     served from a cached `/static/js/app.js` with no query string."""
     html = (FRONTEND_DIR / "index.html").read_text(encoding="utf-8")
     version = APP_VERSION
+    html = html.replace('href="/static/css/theme.css"', f'href="/static/css/theme.css?v={version}"', 1)
     html = html.replace('href="/static/css/style.css"', f'href="/static/css/style.css?v={version}"', 1)
     html = html.replace('href="/static/css/workspace.css"', f'href="/static/css/workspace.css?v={version}"', 1)
     imports = {}

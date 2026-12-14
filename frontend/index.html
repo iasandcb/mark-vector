@@ -5,9 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>mark-vector</title>
   <meta name="theme-color" content="#f4f6f5">
+  <script>
+    (function () {
+      var key = "mark-vector:theme";
+      var choice = "system";
+      try { choice = localStorage.getItem(key) || "system"; } catch (e) {}
+      if (choice !== "light" && choice !== "dark") choice = "system";
+      var dark = choice === "dark" || (choice === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+      var root = document.documentElement;
+      root.dataset.theme = dark ? "dark" : "light";
+      root.dataset.themeChoice = choice;
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute("content", dark ? "#101c18" : "#f4f6f5");
+    })();
+  </script>
   <meta name="description" content="A thoughtful workspace for Markdown, ideas, and AI.">
   <link rel="icon" type="image/svg+xml" href="/static/images/mark.svg">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.4/dist/katex.min.css">
+  <link rel="stylesheet" href="/static/css/theme.css">
   <link rel="stylesheet" href="/static/css/style.css">
   <link rel="stylesheet" href="/static/css/workspace.css">
 </head>
@@ -52,7 +67,7 @@
             <span id="storage-settings-badge" class="storage-badge" hidden></span>
           </button>
         </details>
-        <div class="workspace-footer-row"><span id="lang-select-slot"></span><button id="shortcuts-btn" class="icon-btn" type="button" data-icon="keyboard" data-i18n-title="shortcuts.openTitle"></button></div>
+        <div class="workspace-footer-row"><span class="footer-selects"><span id="theme-select-slot"></span><span id="lang-select-slot"></span></span><button id="shortcuts-btn" class="icon-btn" type="button" data-icon="keyboard" data-i18n-title="shortcuts.openTitle"></button></div>
         <div id="auth-info" class="auth-info" hidden></div>
       </div>
     </aside>

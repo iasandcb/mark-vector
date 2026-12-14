@@ -1,5 +1,6 @@
 import { renderMarkdown, parseCustomSymbolsCsv, setCustomAsciiMathSymbols, firstH1Heading, detectMathDirective } from "./markdown.js";
 import { applyStaticTranslations, t } from "./i18n.js";
+import { createThemeSelect } from "./theme.js";
 import { splitSlides } from "./slides.js";
 
 // No language switcher here (unlike index.html/login.html) - a share-link
@@ -9,6 +10,7 @@ import { splitSlides } from "./slides.js";
 // language already chosen in this browser (e.g. the link's own owner
 // previewing it), just without a control to change it here.
 applyStaticTranslations();
+document.getElementById("theme-select-slot")?.appendChild(createThemeSelect(t));
 
 const headerEl = document.getElementById("public-header");
 const filenameEl = document.getElementById("public-filename");

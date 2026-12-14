@@ -4,6 +4,22 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>mark-vector</title>
+  <meta name="theme-color" content="#f4f6f5">
+  <script>
+    (function () {
+      var key = "mark-vector:theme";
+      var choice = "system";
+      try { choice = localStorage.getItem(key) || "system"; } catch (e) {}
+      if (choice !== "light" && choice !== "dark") choice = "system";
+      var dark = choice === "dark" || (choice === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+      var root = document.documentElement;
+      root.dataset.theme = dark ? "dark" : "light";
+      root.dataset.themeChoice = choice;
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute("content", dark ? "#101c18" : "#f4f6f5");
+    })();
+  </script>
+  <link rel="stylesheet" href="/static/css/theme.css">
   <link rel="stylesheet" href="/static/css/style.css">
   <style>
     body {
@@ -25,7 +41,7 @@
       margin: 0 0 24px;
     }
     .login-error {
-      color: #b91c1c;
+      color: var(--danger);
       font-size: 13px;
       margin: 0 0 16px;
     }
@@ -112,15 +128,18 @@
     </form>
     <p id="login-empty" class="login-empty" hidden data-i18n="login.notConfigured"></p>
     <div class="lang-select-row">
+      <span id="theme-select-slot"></span>
       <span id="lang-select-slot"></span>
     </div>
   </div>
 
   <script type="module">
     import { t, applyStaticTranslations, createLanguageSelect } from "/static/js/i18n.js";
+    import { createThemeSelect } from "/static/js/theme.js";
 
     applyStaticTranslations();
     document.title = t("login.title");
+    document.getElementById("theme-select-slot").appendChild(createThemeSelect(t));
     document.getElementById("lang-select-slot").appendChild(createLanguageSelect());
 
     const ERROR_KEYS = {
