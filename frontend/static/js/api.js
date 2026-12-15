@@ -80,6 +80,13 @@ export function listProjects() {
   return fetch(`${BASE}/projects`).then(asJson);
 }
 
+export function searchDocuments(query, { project = null, session = null, limit = 40 } = {}) {
+  const params = new URLSearchParams({ q: query, limit: String(limit) });
+  if (project) params.set("project", project);
+  if (session) params.set("session", session);
+  return fetch(`${BASE}/search?${params}`).then(asJson);
+}
+
 export function createProject(title) {
   return fetch(`${BASE}/projects`, {
     method: "POST",

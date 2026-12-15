@@ -17,6 +17,7 @@
 | GET | `/api/projects/{id}/conversations/{cid}` | 대화 상세(모든 공식 턴 포함) 조회 |
 | PATCH | `/api/projects/{id}/conversations/{cid}` | 폴더 이름 변경 `{title}` |
 | DELETE | `/api/projects/{id}/conversations/{cid}` | 대화 삭제 |
+| GET | `/api/search` | 트리에 보이는 문서 본문 검색. `q`(대소문자 구분 없음, 한글 포함). 선택 `project`(그 프로젝트만), `session`(그 폴더만, `project` 필요), `limit`(1–100, 기본 40). 각 결과는 프로젝트·폴더·파일명, 일치 주변 짧은 발췌와 그 안의 위치, `/?project=&session=&file=` 링크. `system.md`는 포함하지 않음. 인증이 켜져 있으면 다른 읽기 API와 같은 로그인 세션 |
 | GET | `/api/projects/{id}/conversations/{cid}/documents` | 세션 내 모든 문서(공식 턴 + 초안 + `system.md`) 목록/내용 조회, `system.md`가 항상 맨 앞 |
 | POST | `/api/projects/{id}/conversations/{cid}/documents` | 빈 초안 문서 생성 |
 | PUT | `/api/projects/{id}/conversations/{cid}/documents/{filename}` | 문서 내용 덮어쓰기 (`system.md` 포함) |

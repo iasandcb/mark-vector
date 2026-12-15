@@ -261,6 +261,13 @@ const el = {
   quickOpenInput: document.getElementById("quick-open-input"),
   quickOpenResults: document.getElementById("quick-open-results"),
   quickOpenEmpty: document.getElementById("quick-open-empty"),
+  contentSearchBtn: document.getElementById("content-search-btn"),
+  contentSearchOverlay: document.getElementById("content-search-overlay"),
+  contentSearchScope: document.getElementById("content-search-scope"),
+  contentSearchInput: document.getElementById("content-search-input"),
+  contentSearchStatus: document.getElementById("content-search-status"),
+  contentSearchResults: document.getElementById("content-search-results"),
+  contentSearchEmpty: document.getElementById("content-search-empty"),
   shortcutsBtn: document.getElementById("shortcuts-btn"),
   shortcutsOverlay: document.getElementById("shortcuts-overlay"),
   shortcutsGroups: document.getElementById("shortcuts-groups"),
@@ -2487,7 +2494,7 @@ const PREVIEW_VIEW_KEYS = { Digit1: "preview", Digit2: "evaluate", Digit3: "form
 document.addEventListener("keydown", (e) => {
   const view = PREVIEW_VIEW_KEYS[e.code];
   if (!view || !e.altKey || e.metaKey || e.ctrlKey || e.shiftKey !== !IS_MAC) return;
-  if (!el.quickOpenOverlay.hidden || !el.shortcutsOverlay.hidden) return;
+  if (!el.quickOpenOverlay.hidden || !el.contentSearchOverlay.hidden || !el.shortcutsOverlay.hidden) return;
   e.preventDefault();
   if (el.layout.classList.contains("preview-collapsed")) setPreviewCollapsed(false);
   setMobileView("preview");
@@ -2498,7 +2505,7 @@ document.addEventListener("keydown", (e) => {
 // or start/stop the live check - when one of those tabs is the pane's view.
 document.addEventListener("keydown", (e) => {
   if (e.code !== "KeyR" || !e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) return;
-  if (!el.quickOpenOverlay.hidden || !el.shortcutsOverlay.hidden) return;
+  if (!el.quickOpenOverlay.hidden || !el.contentSearchOverlay.hidden || !el.shortcutsOverlay.hidden) return;
   if (el.previewPane.dataset.view === "preview" || !el.previewPane.dataset.view) return;
   e.preventDefault();
   if (el.layout.classList.contains("preview-collapsed")) setPreviewCollapsed(false);
@@ -6293,6 +6300,7 @@ function buildSessionNode(projectId, id, session, allSessions) {
     createDraft(projectId, id);
   });
   attachRowMenu(row, actions, () => [
+    { icon: "⌕", label: t("contentSearch.searchFolder"), onSelect: () => openContentSearch({ projectId, sessionId: id }) },
     { icon: "+", label: t("folder.newDoc"), onSelect: () => createDraft(projectId, id) },
     { icon: "📁", label: t("folder.newSubfolder"), onSelect: () => createSubfolder(projectId, id) },
     { icon: "🎙", label: t("folder.transcribe"), onSelect: () => transcribeIntoSession(projectId, id) },
@@ -6391,6 +6399,7 @@ function buildProjectNode(id, project) {
     createSession(id);
   });
   attachRowMenu(row, actions, () => [
+    { icon: "⌕", label: t("contentSearch.searchProject"), onSelect: () => openContentSearch({ projectId: id, sessionId: null }) },
     ...(project.meta.root_folder_id ? [{ icon: "+", label: t("folder.newDoc"), onSelect: () => createDraft(id, project.meta.root_folder_id) }] : []),
     { icon: "+", label: t("project.newFolder"), onSelect: () => createSession(id) },
     "-",
@@ -6925,6 +6934,7 @@ function chooseQuickOpenResult(result, toSide) {
 }
 
 async function openQuickOpen() {
+  if (!el.contentSearchOverlay.hidden) closeContentSearch();
   if (!el.quickOpenOverlay.hidden) return;
   el.quickOpenOverlay.hidden = false;
   el.quickOpenInput.value = "";
@@ -6947,6 +6957,218 @@ function closeQuickOpen() {
   el.quickOpenInput.blur();
 }
 
+// ---------- content search (⌘/Ctrl+Shift+F, the button, or a tree menu) ----------
+// Full text of every document the tree lists, from GET /api/search. Quick
+// open stays a name jump; this one asks the server so a match can be a
+// sentence inside a file that is not loaded yet. Scope follows the open
+// document, or the project/folder whose menu opened the box.
+
+let contentSearchContext = { projectId: null, sessionId: null };
+let contentSearchLevel = "all";
+let contentSearchResults = [];
+let contentSearchSelected = 0;
+let contentSearchSeq = 0;
+let contentSearchTimer = 0;
+
+function currentSearchContext() {
+  if (active && active.projectId && active.sessionId) {
+    return { projectId: active.projectId, sessionId: active.sessionId };
+  }
+  if (active && active.projectId) return { projectId: active.projectId, sessionId: null };
+  return { projectId: null, sessionId: null };
+}
+
+function fillContentSearchScope() {
+  const select = el.contentSearchScope;
+  const { projectId, sessionId } = contentSearchContext;
+  select.replaceChildren();
+  const add = (value, label) => {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = label;
+    select.appendChild(option);
+  };
+  add("all", t("contentSearch.scopeAll"));
+  if (projectId) {
+    const title = projects.get(projectId)?.meta.title || projectId;
+    add("project", t("contentSearch.scopeProject", { title }));
+  }
+  if (projectId && sessionId) {
+    const title = projects.get(projectId)?.sessions?.get(sessionId)?.meta.title || sessionId;
+    add("session", t("contentSearch.scopeFolder", { title }));
+  }
+  if (![...select.options].some((option) => option.value === contentSearchLevel)) {
+    contentSearchLevel = projectId ? "project" : "all";
+  }
+  select.value = contentSearchLevel;
+}
+
+function contentSearchParams() {
+  const { projectId, sessionId } = contentSearchContext;
+  if (contentSearchLevel === "session" && projectId && sessionId) {
+    return { project: projectId, session: sessionId };
+  }
+  if (contentSearchLevel === "project" && projectId) return { project: projectId };
+  return {};
+}
+
+function escapeSearchText(value) {
+  return String(value).replace(/[&<>]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[ch]);
+}
+
+function highlightSnippet(snippet, start, end) {
+  const text = snippet || "";
+  const from = Math.max(0, Math.min(Number(start) || 0, text.length));
+  const to = Math.max(from, Math.min(Number(end) || 0, text.length));
+  return `${escapeSearchText(text.slice(0, from))}<mark>${escapeSearchText(text.slice(from, to))}</mark>${escapeSearchText(text.slice(to))}`;
+}
+
+function renderContentSearchResults(data) {
+  const results = data.results || [];
+  el.contentSearchResults.replaceChildren();
+  el.contentSearchEmpty.hidden = results.length > 0;
+  el.contentSearchEmpty.textContent = t("contentSearch.empty");
+  if (data.truncated) {
+    el.contentSearchStatus.hidden = false;
+    el.contentSearchStatus.textContent = t("contentSearch.truncated", { count: results.length });
+  } else {
+    el.contentSearchStatus.hidden = true;
+  }
+  results.forEach((result, index) => {
+    const row = document.createElement("div");
+    row.className = "content-search-row" + (index === contentSearchSelected ? " selected" : "");
+    row.setAttribute("role", "option");
+    row.setAttribute("aria-selected", index === contentSearchSelected ? "true" : "false");
+    const filename = document.createElement("div");
+    filename.className = "content-search-filename";
+    filename.textContent = result.filename;
+    const snippet = document.createElement("div");
+    snippet.className = "content-search-snippet";
+    snippet.innerHTML = highlightSnippet(result.snippet, result.match_start, result.match_end);
+    const path = document.createElement("div");
+    path.className = "content-search-path";
+    path.textContent = `${result.project_title} / ${result.folder_path}`;
+    row.append(filename, snippet, path);
+    row.addEventListener("mouseenter", () => applyContentSearchSelection(index));
+    row.addEventListener("click", (event) => chooseContentSearchResult(result, event.metaKey || event.ctrlKey));
+    el.contentSearchResults.appendChild(row);
+  });
+  const selected = el.contentSearchResults.children[contentSearchSelected];
+  if (selected) selected.scrollIntoView({ block: "nearest" });
+}
+
+function applyContentSearchSelection(index) {
+  const rows = el.contentSearchResults.children;
+  if (rows[contentSearchSelected]) {
+    rows[contentSearchSelected].classList.remove("selected");
+    rows[contentSearchSelected].setAttribute("aria-selected", "false");
+  }
+  contentSearchSelected = index;
+  if (rows[contentSearchSelected]) {
+    rows[contentSearchSelected].classList.add("selected");
+    rows[contentSearchSelected].setAttribute("aria-selected", "true");
+    rows[contentSearchSelected].scrollIntoView({ block: "nearest" });
+  }
+}
+
+function moveContentSearchSelection(delta) {
+  if (!contentSearchResults.length) return;
+  const next = (contentSearchSelected + delta + contentSearchResults.length) % contentSearchResults.length;
+  applyContentSearchSelection(next);
+}
+
+function expandToSession(project, sessionId) {
+  project.expanded = true;
+  if (!project.sessions) return;
+  const seen = new Set();
+  let current = sessionId;
+  while (current && !seen.has(current)) {
+    seen.add(current);
+    const session = project.sessions.get(current);
+    if (!session) break;
+    session.expanded = true;
+    current = session.meta.parent_id;
+  }
+}
+
+async function chooseContentSearchResult(result, toSide) {
+  if (!result) return;
+  closeContentSearch();
+  const project = projects.get(result.project_id);
+  if (!project) return;
+  if (project.sessions === null) {
+    try {
+      await refreshProjectSessions(result.project_id);
+    } catch (err) {
+      return;
+    }
+  }
+  expandToSession(project, result.session_id);
+  saveExpandedTreeState();
+  if (toSide) await selectDocumentB(result.project_id, result.session_id, result.filename);
+  else await openInTab(docRef(result.project_id, result.session_id, result.filename));
+}
+
+function scheduleContentSearch(delay = 180) {
+  window.clearTimeout(contentSearchTimer);
+  contentSearchTimer = window.setTimeout(runContentSearch, delay);
+}
+
+async function runContentSearch() {
+  const seq = ++contentSearchSeq;
+  const query = el.contentSearchInput.value.trim();
+  if (!query) {
+    contentSearchResults = [];
+    el.contentSearchResults.replaceChildren();
+    el.contentSearchStatus.hidden = true;
+    el.contentSearchEmpty.hidden = false;
+    el.contentSearchEmpty.textContent = t("contentSearch.prompt");
+    return;
+  }
+  el.contentSearchEmpty.hidden = true;
+  el.contentSearchStatus.hidden = false;
+  el.contentSearchStatus.textContent = t("contentSearch.searching");
+  try {
+    const data = await api.searchDocuments(query, contentSearchParams());
+    if (seq !== contentSearchSeq) return;
+    contentSearchResults = data.results || [];
+    contentSearchSelected = 0;
+    renderContentSearchResults(data);
+  } catch (err) {
+    if (seq !== contentSearchSeq) return;
+    contentSearchResults = [];
+    el.contentSearchResults.replaceChildren();
+    el.contentSearchStatus.hidden = true;
+    el.contentSearchEmpty.hidden = false;
+    el.contentSearchEmpty.textContent = t("contentSearch.failed");
+  }
+}
+
+function openContentSearch(scope) {
+  if (!el.quickOpenOverlay.hidden) closeQuickOpen();
+  const context = scope || currentSearchContext();
+  contentSearchContext = {
+    projectId: context.projectId || null,
+    sessionId: context.sessionId || null,
+  };
+  if (contentSearchContext.sessionId) contentSearchLevel = "session";
+  else if (contentSearchContext.projectId) contentSearchLevel = "project";
+  else contentSearchLevel = "all";
+  fillContentSearchScope();
+  el.contentSearchOverlay.hidden = false;
+  el.contentSearchInput.focus();
+  el.contentSearchInput.select();
+  scheduleContentSearch(0);
+}
+
+function closeContentSearch() {
+  if (el.contentSearchOverlay.hidden) return;
+  el.contentSearchOverlay.hidden = true;
+  window.clearTimeout(contentSearchTimer);
+  contentSearchSeq += 1;
+  el.contentSearchInput.blur();
+}
+
 // ---------- keyboard shortcuts help ("?", or the ⌨ button) ----------
 // One list, generated from this data rather than hand-written in
 // index.html, so a platform-specific key (⌘ vs Ctrl, ⌃ vs Alt) renders
@@ -6964,6 +7186,7 @@ function shortcutGroups() {
       rows: [
         { desc: "shortcuts.showHelp", keys: [`${mod}/`, "?"] },
         { desc: "shortcuts.quickOpen", keys: [`${mod}P`, `${mod}K`] },
+        { desc: "shortcuts.contentSearch", keys: [`${mod}⇧F`] },
         { desc: "shortcuts.qoNav", keys: ["↑", "↓"] },
         { desc: "shortcuts.qoOpen", keys: ["Enter"] },
         { desc: "shortcuts.qoOpenSide", keys: [`${mod}Enter`] },
@@ -9747,6 +9970,7 @@ el.editorScrollBottomBtnB.addEventListener("click", () =>
 );
 el.splitResizer.addEventListener("mousedown", (e) => startPaneResize(e, "split"));
 el.quickOpenBtn.addEventListener("click", openQuickOpen);
+el.contentSearchBtn.addEventListener("click", () => openContentSearch());
 // Cmd/Ctrl+P is Quick Open's usual home (VS Code, Sublime, ...), but it's
 // also "print this page" in every browser by default - preventDefault below
 // suppresses that, and does so reliably in Chrome/Firefox/Edge, but wasn't
@@ -9762,6 +9986,45 @@ document.addEventListener("keydown", (e) => {
 });
 el.quickOpenOverlay.addEventListener("click", (e) => {
   if (e.target === el.quickOpenOverlay) closeQuickOpen();
+});
+document.addEventListener("keydown", (e) => {
+  if (!(e.metaKey || e.ctrlKey) || !e.shiftKey || e.altKey || !el.shortcutsOverlay.hidden) return;
+  if (e.code !== "KeyF") return;
+  e.preventDefault();
+  openContentSearch();
+});
+el.contentSearchOverlay.addEventListener("click", (e) => {
+  if (e.target === el.contentSearchOverlay) closeContentSearch();
+});
+el.contentSearchScope.addEventListener("change", () => {
+  contentSearchLevel = el.contentSearchScope.value;
+  contentSearchSelected = 0;
+  scheduleContentSearch(0);
+});
+el.contentSearchInput.addEventListener("input", () => {
+  contentSearchSelected = 0;
+  scheduleContentSearch();
+});
+el.contentSearchInput.addEventListener("keydown", (e) => {
+  if (e.isComposing || e.keyCode === 229) return;
+  if (e.key === "Escape") {
+    e.preventDefault();
+    closeContentSearch();
+  } else if (e.key === "ArrowDown") {
+    e.preventDefault();
+    moveContentSearchSelection(1);
+  } else if (e.key === "ArrowUp") {
+    e.preventDefault();
+    moveContentSearchSelection(-1);
+  } else if (e.key === "Enter") {
+    e.preventDefault();
+    chooseContentSearchResult(contentSearchResults[contentSearchSelected], e.metaKey || e.ctrlKey);
+  }
+});
+document.addEventListener("keydown", (e) => {
+  if (el.contentSearchOverlay.hidden || e.key !== "Escape") return;
+  e.preventDefault();
+  closeContentSearch();
 });
 el.quickOpenInput.addEventListener("input", () => {
   quickOpenSelected = 0;
@@ -9943,7 +10206,7 @@ el.editor.addEventListener("compositionend", (e) => enterA.compositionend(e));
 // the editor's own "move line up/down" (with Shift, "copy line"), and an
 // app-level document switch on the same keys took that away.
 document.addEventListener("keydown", (e) => {
-  if (!hintModifierHeld(e) || !el.quickOpenOverlay.hidden || !el.shortcutsOverlay.hidden) return;
+  if (!hintModifierHeld(e) || !el.quickOpenOverlay.hidden || !el.contentSearchOverlay.hidden || !el.shortcutsOverlay.hidden) return;
   // The physical key rather than e.key, so a layout or a modifier that
   // changes what the key types can't stop it counting as the digit.
   const digit = /^Digit([1-9])$/.exec(e.code);
@@ -9969,7 +10232,7 @@ document.addEventListener("keydown", (e) => {
 // shortcuts, ⌃←/→ move between Spaces) - backslash isn't reserved by
 // either as far as I could find, but hasn't been tried on real hardware.
 document.addEventListener("keydown", (e) => {
-  if (!(e.metaKey || e.ctrlKey) || e.shiftKey || e.altKey || e.key !== "\\" || !el.quickOpenOverlay.hidden || !el.shortcutsOverlay.hidden) return;
+  if (!(e.metaKey || e.ctrlKey) || e.shiftKey || e.altKey || e.key !== "\\" || !el.quickOpenOverlay.hidden || !el.contentSearchOverlay.hidden || !el.shortcutsOverlay.hidden) return;
   e.preventDefault();
   toggleSplitFocus();
 });
@@ -9987,7 +10250,7 @@ function toggleSplitFocus() {
 // (Alt+[ / Alt+]) go to the previous / next, ⌥⇧[ / ⌥⇧] move the current
 // tab left / right. ⌘W and ⌃Tab belong to the browser and can't be had.
 document.addEventListener("keydown", (e) => {
-  if (!e.altKey || e.metaKey || e.ctrlKey || !el.quickOpenOverlay.hidden || !el.shortcutsOverlay.hidden) return;
+  if (!e.altKey || e.metaKey || e.ctrlKey || !el.quickOpenOverlay.hidden || !el.contentSearchOverlay.hidden || !el.shortcutsOverlay.hidden) return;
   if (e.shiftKey) {
     if ((e.code === "BracketLeft" || e.code === "BracketRight") && tabs.length > 1 && currentTab >= 0) {
       e.preventDefault();
@@ -10106,6 +10369,7 @@ discussionPane = mountDiscussion({
   document.getElementById("welcome-open-btn").addEventListener("click", openQuickOpen);
   const commandKey = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘ K" : "Ctrl K";
   document.getElementById("search-shortcut").textContent = commandKey;
+  document.getElementById("content-search-shortcut").textContent = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘⇧F" : "Ctrl⇧F";
   document.querySelector("#welcome-open-btn kbd").textContent = commandKey;
   // The editor was built before this ran, so it picked up an untranslated
   // placeholder (index.html carries only the data-i18n-placeholder key).
