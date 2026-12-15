@@ -684,3 +684,20 @@ input[type="checkbox"] { accent-color: var(--accent); }
   .storage-confirm .workspace-dialog-actions button { width: 100%; min-height: 44px; font-size: calc(14px * var(--font-scale)); }
   .storage-preview-list { max-height: 36vh; }
 }
+
+.content-search-btn {
+  color: var(--text);
+  font-size: calc(14px * var(--font-scale));
+}
+.content-search-btn kbd {
+  color: var(--text-secondary);
+  font-size: calc(13px * var(--font-scale));
+}
+.content-search-input {
+  color: var(--text);
+  font-size: calc(16px * var(--font-scale));
+}
+.content-search-hint {
+  color: var(--text-secondary);
+  font-size: calc(14px * var(--font-scale));
+}

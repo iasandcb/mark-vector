@@ -35,6 +35,7 @@
           <button id="tree-collapse-btn" class="icon-btn pane-collapse-btn" data-icon="panel-left" data-i18n-title="ui.collapsePanel"></button>
         </div>
         <button id="quick-open-btn" class="workspace-search" type="button" data-i18n-title="quickOpen.openTitle"><span data-icon="search" aria-hidden="true"></span><span data-i18n="workspace.search"></span><kbd id="search-shortcut">⌘ K</kbd></button>
+        <button id="content-search-btn" class="workspace-search content-search-btn" type="button" data-i18n-title="contentSearch.openTitle"><span data-icon="search" aria-hidden="true"></span><span data-i18n="contentSearch.button"></span><kbd id="content-search-shortcut">⌘⇧F</kbd></button>
         <button id="new-project-btn" class="primary-btn full-width" data-i18n="ui.newProject"></button>
       </div>
       <div class="tree-section-label"><span data-i18n="workspace.projects"></span><span id="project-count" class="section-count">0</span></div>
@@ -510,6 +511,29 @@
       <div id="quick-open-results" class="quick-open-results"></div>
       <div id="quick-open-empty" class="quick-open-empty" data-i18n="quickOpen.empty" hidden></div>
       <div id="quick-open-hint" class="quick-open-hint" data-i18n="quickOpen.hint"></div>
+    </div>
+  </div>
+
+  <div id="content-search-overlay" class="quick-open-overlay" hidden>
+    <div class="quick-open-panel content-search-panel" role="dialog" aria-modal="true" data-i18n-aria-label="contentSearch.openTitle">
+      <div class="content-search-scope-row">
+        <label id="content-search-scope-label" for="content-search-scope" data-i18n="contentSearch.scopeLabel"></label>
+        <select id="content-search-scope" class="content-search-scope"></select>
+      </div>
+      <input
+        id="content-search-input"
+        data-i18n-aria-label="contentSearch.openTitle"
+        class="quick-open-input content-search-input"
+        type="text"
+        data-i18n-placeholder="contentSearch.placeholder"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+      >
+      <div id="content-search-status" class="content-search-status" role="status" hidden></div>
+      <div id="content-search-results" class="quick-open-results content-search-results" role="listbox"></div>
+      <div id="content-search-empty" class="content-search-empty" hidden></div>
+      <div id="content-search-hint" class="quick-open-hint content-search-hint" data-i18n="contentSearch.hint"></div>
     </div>
   </div>
 

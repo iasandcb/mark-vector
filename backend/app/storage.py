@@ -1146,6 +1146,25 @@ def set_draft_settings(
     return choice
 
 
+def conversation_markdown_paths(project_id: str, conv_id: str) -> list[Path]:
+    """Markdown files the tree lists for one folder.
+
+    system.md is the folder prompt, opened from the folder menu rather than
+    shown as a document row, so a content search skips it. Recordings live
+    in a subdirectory and are not documents either. Does not create folders.
+    """
+    conv_dir = _project_dir(project_id) / "conversations" / conv_id
+    if not conv_dir.is_dir():
+        return []
+    paths = [
+        path
+        for path in conv_dir.glob("*.md")
+        if path.is_file() and not path.is_symlink() and path.name != SYSTEM_FILENAME
+    ]
+    paths.sort(key=lambda path: path.name.casefold())
+    return paths
+
+
 def list_documents(project_id: str, conv_id: str) -> list[dict]:
     meta = _read_meta(project_id, conv_id)
     conv_dir = _conversations_dir(project_id) / conv_id

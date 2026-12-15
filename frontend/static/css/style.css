@@ -1985,6 +1985,88 @@ html[data-theme="dark"] .markdown-body .task-list-item-checkbox:checked {
   color: var(--muted);
 }
 
+.content-search-panel {
+  width: min(720px, calc(100vw - 32px));
+  max-height: min(72vh, 680px);
+}
+
+.content-search-scope-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 14px 16px 0;
+}
+
+.content-search-scope-row label {
+  color: var(--text);
+  font-size: calc(15px * var(--font-scale));
+  font-weight: 650;
+  flex-shrink: 0;
+}
+
+.content-search-scope {
+  flex: 1 1 12rem;
+  min-width: 0;
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 7px;
+  background: var(--panel);
+  color: var(--text);
+  font-size: calc(15px * var(--font-scale));
+}
+
+.content-search-status,
+.content-search-empty {
+  padding: 12px 16px;
+  color: var(--text);
+  font-size: calc(15px * var(--font-scale));
+  line-height: 1.5;
+}
+
+.content-search-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  color: var(--text);
+}
+
+.content-search-row.selected {
+  background: var(--active-bg);
+  box-shadow: inset 3px 0 0 var(--text);
+}
+
+.content-search-filename {
+  font-size: calc(16px * var(--font-scale));
+  font-weight: 650;
+  color: var(--text);
+}
+
+.content-search-snippet {
+  font-size: calc(16px * var(--font-scale));
+  line-height: 1.55;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.content-search-snippet mark {
+  background: var(--mark);
+  color: var(--mark-text);
+  font-weight: 700;
+  padding: 0 0.12em;
+  border-radius: 3px;
+}
+
+.content-search-path {
+  font-size: calc(15px * var(--font-scale));
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
 @media (max-width: 700px), (pointer: coarse) and (max-width: 1000px) and (max-height: 500px) {
   .quick-open-overlay {
     padding-top: 8vh;

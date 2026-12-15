@@ -22,6 +22,7 @@ from .routers import (
     providers,
     public,
     recordings,
+    search,
     spoken_math,
     stt,
     system_prompt,
@@ -58,6 +59,7 @@ app.include_router(live.router)
 app.include_router(transcribe.router)
 app.include_router(stt.router)
 app.include_router(recordings.router)
+app.include_router(search.router)
 app.include_router(volume.router)
 app.include_router(ingest.router)
 app.include_router(worker.router)

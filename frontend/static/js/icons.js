@@ -33,7 +33,7 @@ const paths = {
 export function icon(name) {
   return `<svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || paths.document}</svg>`;
 }
-const symbols = { '+': 'plus', '✎': 'edit', '⋯': 'more', '×': 'close', '⧉': 'copy', '▶': 'chevron-right', '🔗': 'share', '🎤': 'mic', '🎙': 'mic', '🎙️': 'mic' };
+const symbols = { '+': 'plus', '✎': 'edit', '⋯': 'more', '×': 'close', '⧉': 'copy', '▶': 'chevron-right', '🔗': 'share', '🎤': 'mic', '🎙': 'mic', '🎙️': 'mic', '⌕': 'search' };
 export function symbolIcon(symbol) { return symbols[symbol] ? icon(symbols[symbol]) : null; }
 export function mountIcons(root = document) {
   root.querySelectorAll('[data-icon]').forEach((element) => { element.innerHTML = icon(element.dataset.icon); });
