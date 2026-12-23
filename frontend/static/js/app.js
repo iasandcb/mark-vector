@@ -9906,6 +9906,8 @@ el.editorB.addEventListener("focus", () => {
 // preventDefault and insertText via execCommand; on macOS Chrome that
 // reports success and inserts nothing, so a nested bullet never broke.
 // The newline is now a CodeMirror edit. execCommand remains for Tab.
+// A Korean composing Enter is claimed with preventDefault so Chrome cannot
+// write two line breaks; the single newline is inserted after composition.
 function editorEnterReader(editor) {
   return {
     value: editor.value,
@@ -9920,6 +9922,9 @@ function mountEditorEnter(editor) {
     insert(text) {
       const doc = editorEnterReader(editor);
       editor.replaceRange(doc.selectionStart, doc.selectionEnd, text);
+    },
+    replace(from, to, text) {
+      editor.replaceRange(from, to, text);
     },
     now: () => performance.now(),
     schedule: (fn) => window.setTimeout(fn, 0),
@@ -9953,6 +9958,8 @@ el.editorB.addEventListener("keydown", (e) => {
   }
   applyEditorEnter(e, enterB);
 });
+el.editorB.addEventListener("compositionstart", (e) => enterB.compositionstart(e));
+el.editorB.addEventListener("compositionupdate", (e) => enterB.compositionupdate(e));
 el.editorB.addEventListener("compositionend", (e) => enterB.compositionend(e));
 el.viewModeBtn.addEventListener("click", toggleEditorViewMode);
 el.saveBtnB.addEventListener("click", saveDocumentB);
@@ -10201,6 +10208,8 @@ el.editor.addEventListener("keydown", (e) => {
     applyEditorEnter(e, enterA, { carryIndent: true, insertIndent: insertTextAtCursor });
   }
 });
+el.editor.addEventListener("compositionstart", (e) => enterA.compositionstart(e));
+el.editor.addEventListener("compositionupdate", (e) => enterA.compositionupdate(e));
 el.editor.addEventListener("compositionend", (e) => enterA.compositionend(e));
 // Option/Alt+Up/Down are deliberately not bound to anything here: they're
 // the editor's own "move line up/down" (with Shift, "copy line"), and an

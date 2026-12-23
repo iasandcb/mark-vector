@@ -5,6 +5,7 @@ import {
   createEditorEnterController,
   editorEnterPlan,
   imeNewlineStillNeeded,
+  koreanEnterRepair,
   newlineAfterKoreanComposition,
 } from "./editor-enter.mjs";
 
@@ -31,6 +32,11 @@ function controllerFor(doc, { now = () => 0 } = {}) {
       const end = doc.selectionEnd;
       doc.value = doc.value.slice(0, start) + text + doc.value.slice(end);
       doc.selectionStart = doc.selectionEnd = start + text.length;
+      inserted.push(text);
+    },
+    replace(from, to, text) {
+      doc.value = doc.value.slice(0, from) + text + doc.value.slice(to);
+      doc.selectionStart = doc.selectionEnd = from + text.length;
       inserted.push(text);
     },
     now,
@@ -62,14 +68,14 @@ test("an indented line still carries its indent on a normal Enter", () => {
   assert.deepEqual(plan, { type: "insert", prevent: true, text: "\n  ", direct: true });
 });
 
-test("macOS Korean composition Enter is not claimed up front", () => {
+test("macOS Korean composition Enter is claimed so the browser cannot break twice", () => {
   for (const line of [HEADING, LIST, TASK, NESTED]) {
     const plan = editorEnterPlan(enter({ keyCode: 229, isComposing: true }), {
       value: line,
       selectionStart: line.length,
     });
     assert.equal(plan.type, "ime-defer", line);
-    assert.equal(plan.prevent, false, line);
+    assert.equal(plan.prevent, true, line);
   }
 });
 
@@ -132,7 +138,7 @@ test("a nested Korean item keeps its indent and does not break twice", () => {
   const doc = docState(NESTED);
   const { controller, flush } = controllerFor(doc, { now: () => 1000 });
   const plan = controller.keydown(enter({ keyCode: 229, isComposing: true }));
-  assert.equal(plan.prevent, false);
+  assert.equal(plan.prevent, true);
   controller.compositionend({ data: "법" });
   flush();
   assert.equal(doc.value, `${NESTED}\n  `);
@@ -185,6 +191,75 @@ test("a Japanese conversion confirm does not insert a newline", () => {
   assert.deepEqual(inserted, []);
   assert.equal(doc.value, "日本語");
   assert.equal(newlineAfterKoreanComposition("日本語", "日本語".length, "日本語"), null);
+});
+
+test("Chrome's two breaks from a Korean composing Enter collapse to one", () => {
+  const repair = koreanEnterRepair("한", "한\n\n", 3, "한", "");
+  assert.deepEqual(repair, { edits: [{ from: 2, to: 3, insert: "" }], cursor: 2 });
+  const doc = docState("한");
+  const { controller, flush } = controllerFor(doc, { now: () => 1000 });
+  controller.compositionupdate({ data: "한" });
+  controller.keydown(enter({ keyCode: 229, isComposing: true }));
+  doc.value = "한\n\n";
+  doc.selectionStart = doc.selectionEnd = doc.value.length;
+  controller.compositionend({ data: "한" });
+  flush();
+  assert.equal(doc.value, "한\n");
+});
+
+test("a nested Korean item keeps one indented break when the browser wrote two", () => {
+  const doc = docState(NESTED);
+  const { controller, flush } = controllerFor(doc, { now: () => 1000 });
+  controller.compositionupdate({ data: "법" });
+  controller.keydown(enter({ keyCode: 229, isComposing: true }));
+  doc.value = `${NESTED}\n\n`;
+  doc.selectionStart = doc.selectionEnd = doc.value.length;
+  controller.compositionend({ data: "법" });
+  flush();
+  assert.equal(doc.value, `${NESTED}\n  `);
+});
+
+test("if compositionend never arrives, one Korean newline is still inserted", () => {
+  const doc = docState("한");
+  let fallback = null;
+  const inserted = [];
+  const controller = createEditorEnterController({
+    read: () => doc,
+    insert(text) {
+      const start = doc.selectionStart;
+      doc.value = doc.value.slice(0, start) + text + doc.value.slice(start);
+      doc.selectionStart = doc.selectionEnd = start + text.length;
+      inserted.push(text);
+    },
+    replace(from, to, text) {
+      doc.value = doc.value.slice(0, from) + text + doc.value.slice(to);
+      doc.selectionStart = doc.selectionEnd = from + text.length;
+      inserted.push(text);
+    },
+    now: () => 1000,
+    schedule(fn) { fn(); },
+    hold(fn) {
+      fallback = fn;
+      return () => { fallback = null; };
+    },
+  });
+  controller.compositionupdate({ data: "한" });
+  const plan = controller.keydown(enter({ isComposing: true }));
+  assert.equal(plan.prevent, true);
+  assert.equal(doc.value, "한");
+  fallback();
+  assert.equal(doc.value, "한\n");
+  assert.deepEqual(inserted, ["\n"]);
+});
+
+test("an open Hangul composition on an empty line still breaks once", () => {
+  const plan = editorEnterPlan(enter({ isComposing: true }), {
+    value: "",
+    selectionStart: 0,
+    compositionData: "한",
+  });
+  assert.equal(plan.type, "ime-defer");
+  assert.equal(plan.prevent, true);
 });
 
 test("keyCode 229 on a non-Korean line is left to the editor", () => {
@@ -249,7 +324,7 @@ test("an IME Enter reported as Process still waits for compositionend", () => {
     { value: HEADING, selectionStart: HEADING.length },
   );
   assert.equal(plan.type, "ime-defer");
-  assert.equal(plan.prevent, false);
+  assert.equal(plan.prevent, true);
 });
 
 test("Cmd/Ctrl+Enter is not treated as a line break", () => {
