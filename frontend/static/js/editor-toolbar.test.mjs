@@ -104,6 +104,13 @@ test("a phone gives the open filename its own line and ellipsizes the overflow",
   );
   assert.match(block, /\.editor-commandbar \.editor-actions-scroll::before \{[^}]*flex:\s*1 1 0px[^}]*min-width:\s*0/);
   assert.match(block, /\.editor-commandbar > \.dictation-group \.btn-label \{[^}]*display:\s*none/);
+  assert.match(block, /\.editor-commandbar \.commandbar-label \{[^}]*display:\s*none/);
+  assert.match(
+    block,
+    /\.editor-commandbar:not\(:has\(#editor-filename:not\(\[hidden\]\)\)\) \.commandbar-title:not\(:has\(#tool-status:not\(\[hidden\]\)\)\)/,
+  );
+  assert.match(block, /\.editor-commandbar \.editor-actions,\s*\.editor-commandbar \.editor-actions-scroll,\s*\.editor-commandbar \.editor-primary-actions \{[^}]*flex-wrap:\s*nowrap[^}]*gap:\s*1px/);
+  assert.match(block, /\.editor-commandbar \{[^}]*padding-inline:\s*6px/);
   assert.doesNotMatch(block, /max-width:\s*34%/);
   const app = fs.readFileSync(new URL("./app.js", import.meta.url), "utf8");
   assert.match(app, /function syncDictationHome\(\)/);

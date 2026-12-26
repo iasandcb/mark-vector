@@ -301,7 +301,29 @@ input[type="checkbox"] { accent-color: var(--accent); }
       position: relative;
       align-items: center;
       column-gap: 2px;
-      padding-inline: 10px;
+      /* 375–393px phones: keep the 32px tool buttons, and spend the
+         spare pixels on fitting that row instead of clipping 대화. */
+      padding-inline: 6px;
+    }
+    /* Tabs already name the open document. The "Editor" / "편집기" label
+       would otherwise sit on the tool row and push icons off the line. */
+    .editor-commandbar .commandbar-label {
+      display: none;
+    }
+    .editor-commandbar:not(:has(#editor-filename:not([hidden]))) .commandbar-title:not(:has(#tool-status:not([hidden]))):not(:has(#recording-retry-btn:not([hidden]))):not(:has(#recording-download-btn:not([hidden]))) {
+      display: none;
+    }
+    .editor-commandbar .editor-actions,
+    .editor-commandbar .editor-actions-scroll,
+    .editor-commandbar .editor-primary-actions {
+      flex-wrap: nowrap;
+      gap: 1px;
+    }
+    .editor-commandbar:not(:has(#editor-filename:not([hidden]))) .editor-actions {
+      flex: 1 1 auto;
+      width: auto;
+      max-width: 100%;
+      min-width: 0;
     }
     /* Own line for the name. flex-shrink 0 and basis 100% force the wrap;
        min-width 0 lets a long name ellipsize instead of widening the page.
@@ -350,6 +372,7 @@ input[type="checkbox"] { accent-color: var(--accent); }
       justify-content: flex-start;
       overflow-x: auto;
       overflow-y: hidden;
+      flex-wrap: nowrap;
     }
     .editor-commandbar .editor-actions-scroll::before {
       flex: 1 1 0px;
@@ -371,14 +394,14 @@ input[type="checkbox"] { accent-color: var(--accent); }
       position: absolute;
       z-index: 2;
       top: 6px;
-      left: 10px;
-      right: 10px;
+      left: 6px;
+      right: 6px;
       display: flex;
       align-items: center;
       justify-content: flex-start;
       gap: 6px;
       width: auto;
-      max-width: calc(100% - 20px);
+      max-width: calc(100% - 12px);
     }
     .editor-commandbar .dictation-group > * {
       flex: 0 0 auto;
