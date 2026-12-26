@@ -275,8 +275,12 @@ html {
 }
 
 /* Unstyled anchors otherwise pick up the browser's blue dark-mode link color.
-   Zero specificity so any later link rule still wins. Light theme is untouched. */
-html[data-theme="dark"] :where(a) {
+   The whole selector stays inside :where() so this default has zero
+   specificity: a class on a link (primary buttons, ghost buttons, brand)
+   still sets its own color. html[data-theme="dark"] outside :where() would
+   beat those class rules and paint light text on a light fill. Light theme
+   is untouched. */
+:where(html[data-theme="dark"] a) {
   color: var(--accent);
 }
 
