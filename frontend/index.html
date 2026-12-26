@@ -202,9 +202,11 @@
           </button>
           <button id="fold-all-a" class="secondary-btn" type="button" data-i18n-title="editor.foldAll">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 4 6 5 6-5 M6 20l6-5 6 5"/></svg>
+            <span class="btn-label" data-i18n="editor.foldAll"></span>
           </button>
           <button id="unfold-all-a" class="secondary-btn" type="button" data-i18n-title="editor.unfoldAll">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6-5 6 5 M6 15l6 5 6-5"/></svg>
+            <span class="btn-label" data-i18n="editor.unfoldAll"></span>
           </button>
           <button id="view-mode-btn" class="secondary-btn" type="button" disabled aria-pressed="false" data-i18n-title="editor.viewModeTitle">
             <span class="btn-icon" aria-hidden="true"><span data-icon="book"></span></span>
@@ -253,8 +255,12 @@
           <button id="toolbar-toggle-btn" class="secondary-btn toolbar-toggle" type="button" aria-expanded="false" data-i18n-title="editor.toggleToolbar">
             <span class="btn-icon" aria-hidden="true"><span data-icon="settings"></span></span>
           </button>
+          <!-- Phone only: less-used tools move into this menu so the command
+               bar stays one row. Desktop keeps every control on the bar. -->
+          <button id="editor-more-btn" class="secondary-btn editor-more-btn" type="button" hidden aria-expanded="false" aria-controls="editor-more-menu" data-i18n-title="editor.moreTools">⋯</button>
         </div>
       </div>
+      <div id="editor-more-menu" class="editor-more-menu" role="menu" hidden></div>
       <!-- The open document was saved in another browser while this one has
            unsaved edits of its own - see the "edits from elsewhere" section
            in app.js. A strip of its own (not in the header, which a narrow

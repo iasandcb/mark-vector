@@ -20,6 +20,12 @@ test("a missing or broken store stays on system", () => {
   assert.deepEqual(THEME_CHOICES, ["system", "light", "dark"]);
 });
 
+test("dark-mode default link color cannot override button text", () => {
+  const css = fs.readFileSync(new URL("../css/theme.css", import.meta.url), "utf8");
+  assert.match(css, /:where\(html\[data-theme="dark"\] a\)\s*\{\s*color:\s*var\(--accent\);/);
+  assert.doesNotMatch(css, /html\[data-theme="dark"\] :where\(a\)/);
+});
+
 test("landing labels match the i18n dictionary in every locale", () => {
   const i18n = fs.readFileSync(new URL("./i18n.js", import.meta.url), "utf8");
   const pages = ["index.html", "landing.html", "login.html", "public.html"].map((name) =>

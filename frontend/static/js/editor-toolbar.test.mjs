@@ -63,8 +63,9 @@ test("a narrow phone shows the recording clock and the queue notice", () => {
   const block = css.slice(at, end);
   assert.match(block, /@container editor-column \(max-width: 700px\)/);
   assert.doesNotMatch(block, /display:\s*contents/);
-  assert.match(block, /\.dictation-group \{[^}]*position:\s*absolute/);
-  assert.match(block, /\.dictation-record\.recording \{[^}]*-webkit-text-fill-color:\s*#fff/);
+  assert.match(block, /\.editor-commandbar\.mobile-tools #dictation-record-btn\.recording \{[^}]*-webkit-text-fill-color:\s*#fff/);
+  assert.match(css, /\.editor-more-menu:not\(\[hidden\]\)/);
+  assert.match(css, /\.editor-more-caption \{[^}]*font-size:\s*calc\(16px \* var\(--font-scale\)\)/);
   assert.match(block, /#tool-status:not\(\[hidden\]\)[\s\S]*white-space:\s*normal/);
   assert.match(block, /#recording-retry-btn[\s\S]*min-height:\s*40px/);
   const base = css.slice(0, mediaAt);
@@ -98,18 +99,24 @@ test("a phone gives the open filename its own line and ellipsizes the overflow",
     block,
     /\.editor-commandbar:has\(#editor-filename:not\(\[hidden\]\)\) \.pane-filename \{[^}]*overflow:\s*hidden[^}]*text-overflow:\s*ellipsis[^}]*white-space:\s*nowrap/,
   );
+  assert.match(block, /\.editor-commandbar\.mobile-tools \.editor-actions-scroll/);
+  assert.match(block, /\.editor-commandbar\.mobile-tools \.editor-actions \{[^}]*justify-content:\s*flex-end/);
+  assert.match(block, /\.editor-commandbar \.commandbar-label \{[^}]*display:\s*none/);
   assert.match(
     block,
-    /\.editor-commandbar \.editor-actions-scroll \{[^}]*justify-content:\s*flex-start[^}]*overflow-x:\s*auto/,
+    /\.editor-commandbar:not\(:has\(#editor-filename:not\(\[hidden\]\)\)\) \.commandbar-title:not\(:has\(#tool-status:not\(\[hidden\]\)\)\)/,
   );
-  assert.match(block, /\.editor-commandbar \.editor-actions-scroll::before \{[^}]*flex:\s*1 1 0px[^}]*min-width:\s*0/);
-  assert.match(block, /\.editor-commandbar > \.dictation-group \.btn-label \{[^}]*display:\s*none/);
+  assert.match(block, /\.editor-commandbar \.editor-actions,\s*\.editor-commandbar \.editor-actions-scroll,\s*\.editor-commandbar \.editor-primary-actions \{[^}]*flex-wrap:\s*nowrap[^}]*gap:\s*1px/);
+  assert.match(block, /\.editor-commandbar \{[^}]*padding-inline:\s*6px/);
   assert.doesNotMatch(block, /max-width:\s*34%/);
   const app = fs.readFileSync(new URL("./app.js", import.meta.url), "utf8");
-  assert.match(app, /function syncDictationHome\(\)/);
-  assert.match(app, /NARROW_VIEWPORT = window\.matchMedia\("\(max-width: 700px\)"\)/);
-  assert.match(app, /if \(NARROW_VIEWPORT\.matches\) \{[\s\S]*bar\.appendChild\(group\)/);
-  assert.match(app, /anchor\.after\(group\)/);
+  const mobile = fs.readFileSync(new URL("./mobile-toolbar.mjs", import.meta.url), "utf8");
+  assert.match(app, /mountMobileToolbar\(\)/);
+  assert.match(mobile, /max-width: 700px/);
+  assert.match(mobile, /dictation-record-btn/);
+  assert.match(mobile, /editor-more-menu/);
+  assert.match(html, /id="editor-more-btn"/);
+  assert.match(html, /id="editor-more-menu"/);
   const base = css.slice(0, mediaAt);
   assert.match(base, /\.editor-commandbar \{[^}]*flex-wrap:\s*nowrap/);
   assert.match(base, /\.commandbar-title \{[^}]*max-width:\s*min\(46%, 16rem\)/);
