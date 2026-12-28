@@ -13,10 +13,13 @@ def test_editor_page_offers_a_terminal_tab_without_loading_the_iframe():
     assert 'id="terminal-view"' in html
     assert 'id="terminal-url-input"' in html
     assert 'id="terminal-reload-btn"' in html
-    assert 'id="terminal-open-btn"' in html
+    assert 'id="terminal-add-btn"' in html
+    assert 'id="terminal-address-toggle"' in html
+    assert 'id="terminal-tabs"' in html
+    assert 'id="terminal-frames"' in html
     assert 'id="terminal-reset-btn"' in html
-    frame = html.split('id="terminal-frame"', 1)[1].split(">", 1)[0]
-    assert "src=" not in frame
+    assert 'id="terminal-open-btn"' not in html
+    assert "<iframe" not in html.split('id="terminal-view"', 1)[1].split('id="analysis-view"', 1)[0]
 
 
 def test_terminal_labels_include_korean():
@@ -24,6 +27,9 @@ def test_terminal_labels_include_korean():
     assert '"terminal.title": "터미널"' in text
     assert '"preview.title": "미리보기"' in text
     assert '"terminal.reset": "기본값"' in text
+    assert '"terminal.tabLabel": "터미널 {n}"' in text
+    assert '"terminal.hideAddress": "주소 숨기기"' in text
+    assert '"terminal.openTitle": "이 칸에 터미널 탭을 하나 더 엽니다"' in text
 
 
 def test_homepage_does_not_set_a_frame_blocking_csp():
@@ -39,6 +45,7 @@ def test_homepage_does_not_set_a_frame_blocking_csp():
 def test_terminal_url_and_preview_view_suites():
     for script in (
         "frontend/static/js/terminal-url.test.mjs",
+        "frontend/static/js/terminal-tabs.test.mjs",
         "frontend/static/js/preview-view.test.mjs",
     ):
         result = subprocess.run(

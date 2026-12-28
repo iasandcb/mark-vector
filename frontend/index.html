@@ -460,17 +460,21 @@
       <div id="preview-empty" class="preview-empty"><span class="preview-empty-icon" data-icon="document" aria-hidden="true"></span><h2 data-i18n="workspace.previewTitle"></h2><p data-i18n="workspace.previewDescription"></p><span class="preview-empty-caption" data-i18n="workspace.previewCaption"></span></div>
       <div id="preview" class="preview markdown-body"></div>
       <div id="terminal-view" class="terminal-view" hidden>
+        <div class="terminal-tab-strip">
+          <div id="terminal-tabs" class="terminal-session-tabs" role="tablist" data-i18n-aria-label="terminal.tabsLabel"></div>
+          <button id="terminal-add-btn" class="secondary-btn terminal-add-btn" type="button" data-i18n="terminal.open" data-i18n-title="terminal.openTitle"></button>
+          <button id="terminal-address-toggle" class="secondary-btn terminal-address-toggle" type="button" aria-expanded="true" aria-controls="terminal-url-form"></button>
+        </div>
         <form id="terminal-url-form" class="terminal-toolbar">
           <label class="terminal-url-label" for="terminal-url-input" data-i18n="terminal.urlLabel"></label>
           <input id="terminal-url-input" class="terminal-url-input" type="text" inputmode="url" autocomplete="off" spellcheck="false" data-i18n-placeholder="terminal.urlPlaceholder">
           <button id="terminal-save-btn" class="secondary-btn" type="submit" data-i18n="terminal.save"></button>
           <button id="terminal-reset-btn" class="secondary-btn" type="button" data-i18n="terminal.reset" data-i18n-title="terminal.resetTitle"></button>
           <button id="terminal-reload-btn" class="secondary-btn" type="button" data-i18n="terminal.reload" data-i18n-title="terminal.reloadTitle"></button>
-          <button id="terminal-open-btn" class="secondary-btn" type="button" data-i18n="terminal.open" data-i18n-title="terminal.openTitle"></button>
           <p id="terminal-url-error" class="terminal-url-error" hidden></p>
         </form>
         <p id="terminal-placeholder" class="terminal-placeholder" data-i18n="terminal.placeholder"></p>
-        <iframe id="terminal-frame" class="terminal-frame" hidden referrerpolicy="no-referrer" allow="clipboard-read; clipboard-write"></iframe>
+        <div id="terminal-frames" class="terminal-frames"></div>
       </div>
       <div id="analysis-view" class="analysis-view" hidden>
         <div class="analysis-toolbar">
