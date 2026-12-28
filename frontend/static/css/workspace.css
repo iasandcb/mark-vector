@@ -157,13 +157,19 @@ kbd { font-family: inherit; font-weight: 450; font-size: calc(10px * var(--font-
 .welcome-note .ui-icon { width: 16px; height: 16px; }
 .preview-pane { background: var(--preview-bg); }
 .preview-pane > .pane-header { min-height: 104px; padding: 12px 16px 8px; gap: 8px; align-content: space-between; }
-.preview-tabs { width: 100%; gap: 2px; padding: 3px; border-radius: 7px; background: var(--segment); }
+.preview-tabs { width: 100%; gap: 2px; padding: 3px; border-radius: 7px; background: var(--segment); flex-wrap: wrap; }
 .preview-tab { flex: 1; padding: 6px 9px; border-radius: 5px; font-size: calc(11px * var(--font-scale)); color: var(--segment-text); }
 .preview-tab.active { color: var(--segment-active); background: var(--panel); box-shadow: var(--segment-shadow); font-weight: 550; }
 .preview-pin { padding: 2px; border-radius: 6px; background: var(--segment); }
 .preview-pin-btn { padding: 2px 6px; border-radius: 4px; font-size: calc(10px * var(--font-scale)); color: var(--segment-text); }
 .preview-pin-btn.active { color: var(--segment-active); background: var(--panel); box-shadow: var(--nav-shadow); font-weight: 550; }
 .preview-pane > .pane-header > .preview-actions { width: 100%; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+/* Evaluate / Formalize / Terminal hide the Preview-only actions, which
+   would otherwise leave an empty second header row. Keep collapse on the
+   tab row; a phone already hides that button. */
+.preview-pane:not([data-view="preview"]) > .pane-header { min-height: 0; flex-wrap: nowrap; align-items: center; }
+.preview-pane:not([data-view="preview"]) .preview-tabs { width: auto; flex: 1 1 auto; min-width: 0; }
+.preview-pane:not([data-view="preview"]) > .pane-header > .preview-actions { width: auto; flex: 0 0 auto; }
 .preview-actions .checkbox-row { font-size: calc(10px * var(--font-scale)); gap: 4px; }
 .preview-actions .icon-btn { font-size: calc(10px * var(--font-scale)); min-height: 25px; min-width: 25px; padding: 4px; }
 .preview-actions .ui-icon { width: 15px; height: 15px; }
@@ -175,7 +181,7 @@ input[type="checkbox"] { accent-color: var(--accent); }
 .preview-empty p { font-size: calc(11px * var(--font-scale)); line-height: 1.9; margin: 0; white-space: pre-line; }
 .preview-empty-caption { font-size: calc(8px * var(--font-scale)); letter-spacing: 1px; margin-top: 30px; color: var(--faint); }
 .preview-pane:has(.preview-empty:not([hidden])) > .scroll-nav { display: none; }
-.preview-pane[data-view="evaluate"] .preview-empty, .preview-pane[data-view="formalize"] .preview-empty { display: none; }
+.preview-pane[data-view="evaluate"] .preview-empty, .preview-pane[data-view="formalize"] .preview-empty, .preview-pane[data-view="terminal"] .preview-empty { display: none; }
 .preview, .editor-rendered { padding: 30px clamp(20px, 3vw, 45px) 80px; }
 .markdown-body { color: var(--prose); line-height: 1.85; font-size: calc(14px * var(--font-scale)); }
 .markdown-body h1, .markdown-body h2, .markdown-body h3 { line-height: 1.4; font-weight: 600; letter-spacing: -.5px; color: var(--prose-heading); margin-top: 1.7em; margin-bottom: .7em; }
@@ -269,7 +275,12 @@ input[type="checkbox"] { accent-color: var(--accent); }
   .welcome-open { min-height: 40px; font-size: calc(13px * var(--font-scale)); margin-top: 9px; }
   .welcome-note { margin-top: 23px; font-size: calc(10px * var(--font-scale)); }
   .preview-pane > .pane-header { min-height: 108px; padding-inline: 16px; }
-  .preview-tab { min-height: 35px; font-size: calc(13px * var(--font-scale)); }
+  .preview-pane:not([data-view="preview"]) > .pane-header { min-height: 0; }
+  .preview-pane:not([data-view="preview"]) > .pane-header > .preview-actions { display: none; }
+  .preview-tab { min-height: 40px; font-size: calc(13px * var(--font-scale)); }
+  .terminal-toolbar { padding: 12px 16px; gap: 10px; }
+  .terminal-url-input, .terminal-toolbar .secondary-btn { min-height: 40px; font-size: calc(15px * var(--font-scale)); }
+  .terminal-url-label, .terminal-url-error, .terminal-placeholder { font-size: calc(15px * var(--font-scale)); }
   .preview-pin-btn { min-height: 30px; font-size: calc(12px * var(--font-scale)); padding: 4px 8px; }
   .preview-pane > .pane-header > .preview-actions { justify-content: flex-end; gap: 8px; }
   .preview-actions .icon-btn { min-height: 30px; font-size: calc(11px * var(--font-scale)); }

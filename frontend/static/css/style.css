@@ -2478,7 +2478,7 @@ kbd.shortcut-key {
   }
 }
 
-/* ---------- preview pane tabs: Preview / Evaluate / Formalize ---------- */
+/* ---------- preview pane tabs: Preview / Evaluate / Formalize / Terminal ---------- */
 
 /* The tabs keep their width; when the pane is too narrow for them and the
    Preview-only actions both, the actions wrap onto a line of their own. */
@@ -2566,13 +2566,84 @@ kbd.shortcut-key {
 
 .preview-pane[data-view="evaluate"] .preview-only,
 .preview-pane[data-view="formalize"] .preview-only,
+.preview-pane[data-view="terminal"] .preview-only,
 .preview-pane[data-view="evaluate"] #preview,
 .preview-pane[data-view="formalize"] #preview,
+.preview-pane[data-view="terminal"] #preview,
 .preview-pane[data-view="evaluate"] .scroll-nav,
 .preview-pane[data-view="formalize"] .scroll-nav,
+.preview-pane[data-view="terminal"] .scroll-nav,
 .preview-pane[data-view="evaluate"] #glasses-toolbar,
-.preview-pane[data-view="formalize"] #glasses-toolbar {
+.preview-pane[data-view="formalize"] #glasses-toolbar,
+.preview-pane[data-view="terminal"] #glasses-toolbar,
+.preview-pane[data-view="terminal"] #analysis-view {
   display: none !important;
+}
+
+.terminal-view {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.terminal-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--code-bg);
+}
+
+.terminal-url-label {
+  font-size: calc(13px * var(--font-scale));
+  color: var(--text);
+  flex-shrink: 0;
+}
+
+.terminal-url-input {
+  flex: 1 1 180px;
+  min-width: 0;
+  min-height: 34px;
+  font-size: calc(14px * var(--font-scale));
+  font-family: "SF Mono", Consolas, monospace;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 8px;
+}
+
+.terminal-toolbar .secondary-btn {
+  min-height: 34px;
+  font-size: calc(13px * var(--font-scale));
+  padding: 6px 10px;
+}
+
+.terminal-url-error {
+  flex: 1 1 100%;
+  margin: 0;
+  font-size: calc(13px * var(--font-scale));
+  color: var(--danger);
+}
+
+.terminal-placeholder {
+  margin: 0;
+  padding: 24px 20px;
+  font-size: calc(14px * var(--font-scale));
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.terminal-frame {
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  border: 0;
+  background: var(--panel);
 }
 
 .analysis-view {

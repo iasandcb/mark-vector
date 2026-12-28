@@ -4,6 +4,8 @@ import { openXArticleDialog } from "./x-article.js";
 import { conversationPair, paneShareState } from "./split-share.mjs";
 import { conversationCompletedSnapshot, planConversationSend } from "./conversation-send.mjs";
 import { normalizePreviewPin, previewContent, previewMarkdownDownload, PREVIEW_PIN_STORAGE_KEY } from "./preview-pin.mjs";
+import { normalizePreviewView, previewViewShowsAnalysis } from "./preview-view.mjs";
+import { mountTerminalPane } from "./terminal-pane.mjs";
 import { dropIndicatorX, pointerPastDragThreshold, reorderTabs, snapshotTabs, tabDropTarget, tabGapIndex } from "./tab-order.mjs";
 import {
   bindTabPersistenceFlush,
@@ -2465,15 +2467,21 @@ const analysisPanel = createAnalysisPanel({
   renderMarkdown,
 });
 
+const terminalPane = mountTerminalPane();
+
 function setPreviewView(view) {
+  view = normalizePreviewView(view);
   el.previewPane.dataset.view = view;
   for (const tab of el.previewTabs.querySelectorAll(".preview-tab")) {
     const on = tab.dataset.view === view;
     tab.classList.toggle("active", on);
     tab.setAttribute("aria-selected", on ? "true" : "false");
   }
-  el.analysisView.hidden = view === "preview";
-  analysisPanel.show(view === "preview" ? null : view);
+  const analysis = previewViewShowsAnalysis(view);
+  el.analysisView.hidden = !analysis;
+  analysisPanel.show(analysis ? view : null);
+  if (view === "terminal") terminalPane.show();
+  else terminalPane.hide();
   if (view === "preview") updateScrollNavVisibility();
 }
 
@@ -2487,11 +2495,11 @@ el.previewPin.addEventListener("click", (e) => {
   if (btn) setPreviewPin(btn.dataset.pin);
 });
 
-// ⌥1 / ⌥2 / ⌥3 (Alt+Shift+1/2/3 off a Mac, where Alt+digit is the document
-// jump - see hintModifierHeld): Preview / Evaluate / Formalize, bringing the
-// pane out if it's collapsed (or, on a phone, switching to it). Matched on
-// e.code - Option turns the digits into ¡ ™ £.
-const PREVIEW_VIEW_KEYS = { Digit1: "preview", Digit2: "evaluate", Digit3: "formalize" };
+// ⌥1 / ⌥2 / ⌥3 / ⌥4 (Alt+Shift+1/2/3/4 off a Mac, where Alt+digit is the
+// document jump - see hintModifierHeld): Preview / Evaluate / Formalize /
+// Terminal, bringing the pane out if it's collapsed (or, on a phone,
+// switching to it). Matched on e.code - Option turns the digits into ¡ ™ £.
+const PREVIEW_VIEW_KEYS = { Digit1: "preview", Digit2: "evaluate", Digit3: "formalize", Digit4: "terminal" };
 document.addEventListener("keydown", (e) => {
   const view = PREVIEW_VIEW_KEYS[e.code];
   if (!view || !e.altKey || e.metaKey || e.ctrlKey || e.shiftKey !== !IS_MAC) return;
@@ -2507,7 +2515,7 @@ document.addEventListener("keydown", (e) => {
 document.addEventListener("keydown", (e) => {
   if (e.code !== "KeyR" || !e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) return;
   if (!el.quickOpenOverlay.hidden || !el.contentSearchOverlay.hidden || !el.shortcutsOverlay.hidden) return;
-  if (el.previewPane.dataset.view === "preview" || !el.previewPane.dataset.view) return;
+  if (!previewViewShowsAnalysis(el.previewPane.dataset.view)) return;
   e.preventDefault();
   if (el.layout.classList.contains("preview-collapsed")) setPreviewCollapsed(false);
   if (!el.analysisRunBtn.disabled) el.analysisRunBtn.click();
@@ -7219,7 +7227,7 @@ function shortcutGroups() {
           note: "shortcuts.togglePreviewChrome",
           noteVars: { blocked: IS_MAC ? "⌘⇧B" : "Ctrl+Shift+B" },
         },
-        { desc: "shortcuts.previewViews", keys: [IS_MAC ? `${alt}1 / 2 / 3` : `${alt}⇧1 / 2 / 3`] },
+        { desc: "shortcuts.previewViews", keys: [IS_MAC ? `${alt}1 / 2 / 3 / 4` : `${alt}⇧1 / 2 / 3 / 4`] },
         { desc: "shortcuts.analysisRun", keys: [`${alt}R`] },
         { desc: "shortcuts.jumpDoc", keys: [`${HINT_KEY_SYMBOL}1-9`] },
         { desc: "shortcuts.tabPrevNext", keys: [`${alt}[`, `${alt}]`] },

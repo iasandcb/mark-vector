@@ -22,6 +22,7 @@ mark-vector/
       css/style.css
       js/
         app.js            # 3단 뷰(트리/에디터/미리보기) UI 로직
+        terminal-pane.mjs  # 미리보기 칸의 터미널 탭 (iframe, 주소 저장)
         api.js            # fetch 래퍼 + NDJSON 스트림 파서
         markdown.js        # asciimath-markdown@0.4.2 재export (KaTeX는 index.html, 수식 렌더·받아쓰기)
   data/
