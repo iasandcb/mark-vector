@@ -96,6 +96,8 @@ export function mountTerminalPane() {
       item.append(select, close);
       tabsEl.append(item);
     }
+    const active = tabsEl.querySelector(".terminal-session-tab.active");
+    if (active) active.scrollIntoView({ inline: "nearest", block: "nearest" });
   }
 
   function ensureFrame(tab) {

@@ -279,7 +279,9 @@ input[type="checkbox"] { accent-color: var(--accent); }
   .preview-pane:not([data-view="preview"]) > .pane-header > .preview-actions { display: none; }
   .preview-tab { min-height: 40px; font-size: calc(13px * var(--font-scale)); }
   .terminal-tab-strip { padding: 10px 12px; gap: 8px; }
+  .terminal-session-tabs { flex: 1 1 100%; }
   .terminal-session-tab-btn { font-size: calc(15px * var(--font-scale)); padding: 8px 8px 8px 12px; }
+  .terminal-url-input { min-width: 0; flex-basis: 100%; }
   .terminal-session-tab-close { width: 36px; height: 36px; line-height: 36px; font-size: calc(18px * var(--font-scale)); }
   .terminal-add-btn, .terminal-address-toggle { min-height: 40px; font-size: calc(15px * var(--font-scale)); }
   .terminal-toolbar { padding: 12px 16px; gap: 10px; }
