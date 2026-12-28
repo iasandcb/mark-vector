@@ -61,4 +61,6 @@ test("the editor page offers Preview and Terminal tabs and does not load an ifra
   assert.doesNotMatch(html, /id="terminal-open-btn"/);
   const pane = fs.readFileSync(new URL("./terminal-pane.mjs", import.meta.url), "utf8");
   assert.doesNotMatch(pane, /window\.open/);
+  assert.match(pane, /mark-vector:terminal-focus|TERMINAL_FOCUS_MESSAGE/);
+  assert.match(pane, /isTrustedTerminalHotkeySource/);
 });

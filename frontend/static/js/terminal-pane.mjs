@@ -4,13 +4,23 @@
 
 import { t } from "./i18n.js";
 import {
+  TERMINAL_FOCUS_MESSAGE,
+  isTrustedTerminalHotkeySource,
+  parseTerminalHotkey,
+  parseTerminalHotkeyMessage,
+  resolveTerminalHotkeyTarget,
+  terminalFrameTargetOrigin,
+} from "./terminal-hotkeys.mjs";
+import {
   loadTerminalUrl,
   resetTerminalUrl,
   saveTerminalUrl,
 } from "./terminal-url.mjs";
 import {
   activateTerminalTab,
+  activateTerminalTabAtIndex,
   activeTerminalTab,
+  activeTerminalTabIndex,
   addTerminalTab,
   closeTerminalTab,
   createTerminalTabsState,
@@ -21,6 +31,14 @@ import {
   saveAddressBarHidden,
   setActiveTerminalTabUrl,
 } from "./terminal-tabs.mjs";
+
+function overlayOpen() {
+  for (const id of ["quick-open-overlay", "content-search-overlay", "shortcuts-overlay"]) {
+    const overlay = document.getElementById(id);
+    if (overlay && !overlay.hidden) return true;
+  }
+  return false;
+}
 
 export function mountTerminalPane() {
   const view = document.getElementById("terminal-view");
@@ -65,8 +83,20 @@ export function mountTerminalPane() {
     return t("terminal.tabLabel", { n: String(tab.seq) });
   }
 
+  function tabSwitchHint() {
+    return t("terminal.tabSwitchHint");
+  }
+
+  function applyDiscoverability() {
+    const hint = tabSwitchHint();
+    tabsEl.title = hint;
+    tabsEl.setAttribute("aria-description", hint);
+    addBtn.title = `${t("terminal.openTitle")} · ${hint}`;
+  }
+
   function renderTabs() {
     tabsEl.replaceChildren();
+    const hint = tabSwitchHint();
     for (const tab of state.tabs) {
       const item = document.createElement("div");
       item.className = "terminal-session-tab" + (tab.id === state.activeId ? " active" : "");
@@ -78,6 +108,7 @@ export function mountTerminalPane() {
       select.setAttribute("role", "tab");
       select.setAttribute("aria-selected", tab.id === state.activeId ? "true" : "false");
       select.textContent = tabLabel(tab);
+      select.title = `${tabLabel(tab)} · ${hint}`;
       select.addEventListener("click", () => activateTab(tab.id));
 
       const close = document.createElement("button");
@@ -144,16 +175,59 @@ export function mountTerminalPane() {
     if (!state.tabs.length && state.paneOpened) {
       state = ensureInitialTerminalTab(state, preferredUrl);
     }
+    applyDiscoverability();
     renderTabs();
     fillInput();
     applyAddressBar();
     syncFrames();
   }
 
+  function focusActiveTerminalFrame() {
+    const tab = activeTerminalTab(state);
+    if (!tab) return;
+    const frame = frames.get(tab.id) || ensureFrame(tab);
+    if (!frame) return;
+    try {
+      frame.focus();
+    } catch {
+      // Some browsers refuse iframe.focus(); the postMessage below still runs.
+    }
+    const origin = terminalFrameTargetOrigin(tab.url) || terminalFrameTargetOrigin(frame.src);
+    if (!origin) return;
+    const sendFocus = () => {
+      if (!frame.contentWindow) return;
+      try {
+        frame.contentWindow.postMessage({ type: TERMINAL_FOCUS_MESSAGE }, origin);
+      } catch {
+        // A navigated or unloaded frame can reject postMessage.
+      }
+    };
+    sendFocus();
+    frame.addEventListener("load", sendFocus, { once: true });
+  }
+
   function activateTab(id) {
     state = activateTerminalTab(state, id);
     setError("");
     render();
+  }
+
+  function applyHotkeyCommand(command) {
+    if (view.hidden || overlayOpen() || !command) return false;
+    if (!state.paneOpened) {
+      state = markTerminalPaneOpened(ensureInitialTerminalTab(state, preferredUrl));
+    }
+    const target = resolveTerminalHotkeyTarget(
+      state.tabs.length,
+      activeTerminalTabIndex(state),
+      command
+    );
+    if (target == null) return false;
+    state = activateTerminalTabAtIndex(state, target);
+    setError("");
+    render();
+    focusActiveTerminalFrame();
+    return true;
   }
 
   function closeTab(id) {
@@ -217,6 +291,27 @@ export function mountTerminalPane() {
     applyAddressBar();
   });
 
+  document.addEventListener(
+    "keydown",
+    (event) => {
+      if (view.hidden) return;
+      const command = parseTerminalHotkey(event);
+      if (!command) return;
+      if (!applyHotkeyCommand(command)) return;
+      event.preventDefault();
+    },
+    true
+  );
+
+  window.addEventListener("message", (event) => {
+    if (view.hidden) return;
+    if (!isTrustedTerminalHotkeySource(event.source, frames.values())) return;
+    const command = parseTerminalHotkeyMessage(event.data);
+    if (!command) return;
+    applyHotkeyCommand(command);
+  });
+
+  applyDiscoverability();
   applyAddressBar();
   fillInput();
 
