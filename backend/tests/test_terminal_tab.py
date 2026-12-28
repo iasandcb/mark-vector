@@ -33,9 +33,14 @@ def test_terminal_labels_include_korean():
     assert '"terminal.tabSwitchHint": "⌃⌥←/→ 이전/다음 탭 · ⌃⌥1–9 탭 바로 이동"' in text
     assert '"shortcuts.terminalTabPrevNext": "이전 / 다음 터미널 탭"' in text
     assert '"shortcuts.terminalTabSelect": "터미널 탭 1–9로 바로 이동"' in text
+    assert '"shortcuts.runCodeBlock": "코드 블록 터미널에서 실행"' in text
+    assert '"terminal.runNoBlock": "커서가 코드 블록 안에 있지 않습니다."' in text
+    assert '"terminal.runEmpty": "실행할 코드가 비어 있습니다."' in text
     bridge = (ROOT / "frontend" / "static" / "js" / "terminal-iframe-bridge.js").read_text(encoding="utf-8")
     assert "mark-vector:terminal-hotkey" in bridge
     assert "mark-vector:terminal-focus" in bridge
+    assert "mark-vector:terminal-input" in bridge
+    assert "mark-vector:terminal-ready" in bridge
     pane = (ROOT / "frontend" / "static" / "js" / "terminal-pane.mjs").read_text(encoding="utf-8")
     assert "isTrustedTerminalHotkeySource" in pane
     assert "iframe.focus()" in pane or "frame.focus()" in pane
@@ -56,6 +61,8 @@ def test_terminal_url_and_preview_view_suites():
         "frontend/static/js/terminal-url.test.mjs",
         "frontend/static/js/terminal-tabs.test.mjs",
         "frontend/static/js/terminal-hotkeys.test.mjs",
+        "frontend/static/js/fenced-code-run.test.mjs",
+        "frontend/static/js/terminal-input.test.mjs",
         "frontend/static/js/preview-view.test.mjs",
     ):
         result = subprocess.run(

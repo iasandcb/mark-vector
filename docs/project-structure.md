@@ -24,7 +24,9 @@ mark-vector/
         app.js            # 3단 뷰(트리/에디터/미리보기) UI 로직
         terminal-pane.mjs  # 미리보기 칸의 터미널 탭 (iframe, 주소 저장, 칸 안 다중 탭)
         terminal-hotkeys.mjs  # 터미널 탭 단축키와 iframe postMessage 판별
-        terminal-iframe-bridge.js  # ttyd 등 터미널 페이지가 단축키를 부모로 넘길 때 넣는 스크립트
+        terminal-iframe-bridge.js  # ttyd 등 터미널 페이지가 단축키와 실행 입력을 주고받을 때 넣는 스크립트
+        fenced-code-run.mjs  # 펜스 코드 블록 추출과 python3/셸 명령 만들기
+        terminal-input.mjs  # 터미널 iframe postMessage 대기열
         api.js            # fetch 래퍼 + NDJSON 스트림 파서
         markdown.js        # asciimath-markdown@0.4.2 재export (KaTeX는 index.html, 수식 렌더·받아쓰기)
   data/
