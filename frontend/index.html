@@ -416,14 +416,16 @@
 
     <div id="preview-resizer" class="pane-resizer" data-i18n-title="ui.dragToResize"></div>
 
-    <section id="preview-pane" class="preview-pane">
+    <section id="preview-pane" class="preview-pane" data-view="preview">
       <div class="pane-header">
-        <!-- Preview, or one of two LLM readings of the same document - see
-             analysis.js. The actions after it belong to Preview only. -->
+        <!-- Preview, one of two LLM readings of the same document (see
+             analysis.js), or an embedded terminal. The actions after it
+             belong to Preview only. -->
         <div id="preview-tabs" class="preview-tabs" role="tablist">
           <button type="button" class="preview-tab active" role="tab" aria-selected="true" data-view="preview" data-i18n="preview.title"></button>
           <button type="button" class="preview-tab" role="tab" aria-selected="false" data-view="evaluate" data-i18n="analysis.evaluate" data-i18n-title="analysis.evaluateTitle"></button>
           <button type="button" class="preview-tab" role="tab" aria-selected="false" data-view="formalize" data-i18n="analysis.formalize" data-i18n-title="analysis.formalizeTitle"></button>
+          <button type="button" class="preview-tab" role="tab" aria-selected="false" data-view="terminal" data-i18n="terminal.title" data-i18n-title="terminal.titleHint"></button>
         </div>
         <div class="preview-actions">
           <!-- Which editor this preview follows while split view is open.
@@ -457,6 +459,19 @@
       </div>
       <div id="preview-empty" class="preview-empty"><span class="preview-empty-icon" data-icon="document" aria-hidden="true"></span><h2 data-i18n="workspace.previewTitle"></h2><p data-i18n="workspace.previewDescription"></p><span class="preview-empty-caption" data-i18n="workspace.previewCaption"></span></div>
       <div id="preview" class="preview markdown-body"></div>
+      <div id="terminal-view" class="terminal-view" hidden>
+        <form id="terminal-url-form" class="terminal-toolbar">
+          <label class="terminal-url-label" for="terminal-url-input" data-i18n="terminal.urlLabel"></label>
+          <input id="terminal-url-input" class="terminal-url-input" type="text" inputmode="url" autocomplete="off" spellcheck="false" data-i18n-placeholder="terminal.urlPlaceholder">
+          <button id="terminal-save-btn" class="secondary-btn" type="submit" data-i18n="terminal.save"></button>
+          <button id="terminal-reset-btn" class="secondary-btn" type="button" data-i18n="terminal.reset" data-i18n-title="terminal.resetTitle"></button>
+          <button id="terminal-reload-btn" class="secondary-btn" type="button" data-i18n="terminal.reload" data-i18n-title="terminal.reloadTitle"></button>
+          <button id="terminal-open-btn" class="secondary-btn" type="button" data-i18n="terminal.open" data-i18n-title="terminal.openTitle"></button>
+          <p id="terminal-url-error" class="terminal-url-error" hidden></p>
+        </form>
+        <p id="terminal-placeholder" class="terminal-placeholder" data-i18n="terminal.placeholder"></p>
+        <iframe id="terminal-frame" class="terminal-frame" hidden referrerpolicy="no-referrer" allow="clipboard-read; clipboard-write"></iframe>
+      </div>
       <div id="analysis-view" class="analysis-view" hidden>
         <div class="analysis-toolbar">
           <select id="analysis-lens-select" class="analysis-lens" hidden data-i18n-title="analysis.lensTitle">
