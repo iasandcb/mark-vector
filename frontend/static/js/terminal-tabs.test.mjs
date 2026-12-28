@@ -2,8 +2,11 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   TERMINAL_ADDRESS_BAR_STORAGE_KEY,
+  activateAdjacentTerminalTab,
   activateTerminalTab,
+  activateTerminalTabAtIndex,
   activeTerminalTab,
+  activeTerminalTabIndex,
   addTerminalTab,
   closeTerminalTab,
   createTerminalTabsState,
@@ -125,6 +128,29 @@ test("closing an inactive tab leaves the active tab alone", () => {
   const closed = closeTerminalTab(state, "t1", DEFAULT_URL);
   assert.equal(closed.state.activeId, "t2");
   assert.deepEqual(closed.state.tabs.map((tab) => tab.id), ["t2"]);
+});
+
+test("adjacent terminal tabs wrap around in both directions", () => {
+  let state = ensureInitialTerminalTab(createTerminalTabsState(), DEFAULT_URL);
+  state = addTerminalTab(state, DEFAULT_URL);
+  state = addTerminalTab(state, DEFAULT_URL);
+  assert.equal(activeTerminalTabIndex(state), 2);
+  state = activateAdjacentTerminalTab(state, 1);
+  assert.equal(activeTerminalTab(state).id, "t1");
+  state = activateAdjacentTerminalTab(state, -1);
+  assert.equal(activeTerminalTab(state).id, "t3");
+  state = activateAdjacentTerminalTab(state, -1);
+  assert.equal(activeTerminalTab(state).id, "t2");
+});
+
+test("direct index activation ignores an index past the last tab", () => {
+  let state = ensureInitialTerminalTab(createTerminalTabsState(), DEFAULT_URL);
+  state = addTerminalTab(state, DEFAULT_URL);
+  state = activateTerminalTabAtIndex(state, 0);
+  assert.equal(activeTerminalTab(state).id, "t1");
+  const unchanged = activateTerminalTabAtIndex(state, 8);
+  assert.equal(unchanged.activeId, "t1");
+  assert.equal(activateTerminalTabAtIndex(state, -1).activeId, "t1");
 });
 
 test("closing the last tab recreates a fresh first tab", () => {

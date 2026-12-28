@@ -7228,6 +7228,8 @@ function shortcutGroups() {
           noteVars: { blocked: IS_MAC ? "⌘⇧B" : "Ctrl+Shift+B" },
         },
         { desc: "shortcuts.previewViews", keys: [IS_MAC ? `${alt}1 / 2 / 3 / 4` : `${alt}⇧1 / 2 / 3 / 4`] },
+        { desc: "shortcuts.terminalTabPrevNext", keys: [IS_MAC ? "⌃⌥←" : "Ctrl+Alt+←", IS_MAC ? "⌃⌥→" : "Ctrl+Alt+→"] },
+        { desc: "shortcuts.terminalTabSelect", keys: [IS_MAC ? "⌃⌥1–9" : "Ctrl+Alt+1–9"] },
         { desc: "shortcuts.analysisRun", keys: [`${alt}R`] },
         { desc: "shortcuts.jumpDoc", keys: [`${HINT_KEY_SYMBOL}1-9`] },
         { desc: "shortcuts.tabPrevNext", keys: [`${alt}[`, `${alt}]`] },

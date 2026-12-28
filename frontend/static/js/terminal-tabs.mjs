@@ -79,6 +79,24 @@ export function activateTerminalTab(state, id) {
   return { ...state, activeId: id };
 }
 
+export function activeTerminalTabIndex(state) {
+  return state.tabs.findIndex((tab) => tab.id === state.activeId);
+}
+
+export function activateAdjacentTerminalTab(state, delta) {
+  const count = state.tabs.length;
+  if (!count || !Number.isInteger(delta) || delta === 0) return state;
+  const current = activeTerminalTabIndex(state);
+  const from = current < 0 ? 0 : current;
+  const next = ((from + delta) % count + count) % count;
+  return activateTerminalTab(state, state.tabs[next].id);
+}
+
+export function activateTerminalTabAtIndex(state, index) {
+  if (!Number.isInteger(index) || index < 0 || index >= state.tabs.length) return state;
+  return activateTerminalTab(state, state.tabs[index].id);
+}
+
 export function setActiveTerminalTabUrl(state, url) {
   if (!state.activeId) return state;
   return {
