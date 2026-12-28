@@ -12,6 +12,12 @@ import {
   terminalFrameTargetOrigin,
 } from "./terminal-hotkeys.mjs";
 import {
+  createTerminalInputQueue,
+  parseTerminalReadyMessage,
+  postTerminalInput,
+  terminalInputPayload,
+} from "./terminal-input.mjs";
+import {
   loadTerminalUrl,
   resetTerminalUrl,
   saveTerminalUrl,
@@ -57,6 +63,36 @@ export function mountTerminalPane() {
   let preferredUrl = loadTerminalUrl(localStorage);
   let addressHidden = loadAddressBarHidden(localStorage);
   const frames = new Map();
+  const inputQueue = createTerminalInputQueue();
+  const loadFlushTimers = new Map();
+  let restoreEditorFocus = null;
+  let restoreArmedAt = 0;
+
+  function armRestoreFocus(fn) {
+    restoreEditorFocus = typeof fn === "function" ? fn : null;
+    restoreArmedAt = Date.now();
+    scheduleEditorFocus();
+  }
+
+  function keepEditorFocus() {
+    if (!restoreEditorFocus) return;
+    if (Date.now() - restoreArmedAt > 5000) {
+      restoreEditorFocus = null;
+      return;
+    }
+    try {
+      restoreEditorFocus();
+    } catch {
+      // The editor may have been torn down while the iframe was loading.
+    }
+  }
+
+  function scheduleEditorFocus() {
+    keepEditorFocus();
+    setTimeout(keepEditorFocus, 0);
+    setTimeout(keepEditorFocus, 100);
+    setTimeout(keepEditorFocus, 300);
+  }
 
   function setError(message) {
     errorEl.hidden = !message;
@@ -141,11 +177,64 @@ export function mountTerminalPane() {
     frame.referrerPolicy = "no-referrer";
     frame.setAttribute("allow", "clipboard-read; clipboard-write");
     frame.title = tabLabel(tab);
+    frame.addEventListener("load", () => {
+      inputQueue.markLoaded(tab.id);
+      flushTerminalInput(tab.id);
+      scheduleEditorFocus();
+      const previous = loadFlushTimers.get(tab.id);
+      if (previous) clearTimeout(previous);
+      loadFlushTimers.set(
+        tab.id,
+        setTimeout(() => {
+          inputQueue.markLoaded(tab.id);
+          flushTerminalInput(tab.id);
+          scheduleEditorFocus();
+        }, 50)
+      );
+    });
     frame.src = tab.url;
     framesEl.append(frame);
     frames.set(tab.id, frame);
     state = markTerminalTabMounted(state, tab.id);
     return frame;
+  }
+
+  function frameOrigin(tab, frame) {
+    return terminalFrameTargetOrigin(tab && tab.url) || terminalFrameTargetOrigin(frame && frame.src);
+  }
+
+  function flushTerminalInput(tabId) {
+    const payload = inputQueue.takeFlush(tabId);
+    if (!payload) return false;
+    const tab = state.tabs.find((item) => item.id === tabId);
+    const frame = frames.get(tabId);
+    const origin = frameOrigin(tab, frame);
+    const sent = postTerminalInput(frame, origin, payload);
+    if (sent) scheduleEditorFocus();
+    return sent;
+  }
+
+  function sendInput(text, { execute = true, restoreFocus } = {}) {
+    armRestoreFocus(restoreFocus);
+    if (!state.paneOpened) {
+      state = markTerminalPaneOpened(ensureInitialTerminalTab(state, preferredUrl));
+    } else if (!state.tabs.length) {
+      state = ensureInitialTerminalTab(state, preferredUrl);
+    }
+    render();
+    const tab = activeTerminalTab(state);
+    if (!tab) return false;
+    const frame = frames.get(tab.id) || ensureFrame(tab);
+    if (!frame) return false;
+    const payload = terminalInputPayload(text, execute);
+    const immediate = inputQueue.takeImmediate(tab.id, payload);
+    if (immediate) {
+      const sent = postTerminalInput(frame, frameOrigin(tab, frame), immediate);
+      scheduleEditorFocus();
+      return sent;
+    }
+    scheduleEditorFocus();
+    return true;
   }
 
   function syncFrames() {
@@ -154,6 +243,10 @@ export function mountTerminalPane() {
       if (!liveIds.has(id)) {
         frame.remove();
         frames.delete(id);
+        inputQueue.markUnready(id);
+        const timer = loadFlushTimers.get(id);
+        if (timer) clearTimeout(timer);
+        loadFlushTimers.delete(id);
       }
     }
     if (!state.paneOpened) {
@@ -245,6 +338,7 @@ export function mountTerminalPane() {
     const tab = activeTerminalTab(state);
     if (tab && state.paneOpened) {
       const frame = ensureFrame(tab);
+      inputQueue.markUnready(tab.id);
       frame.src = url;
     }
     renderTabs();
@@ -273,6 +367,7 @@ export function mountTerminalPane() {
       state = markTerminalPaneOpened(ensureInitialTerminalTab(state, preferredUrl));
     }
     const frame = ensureFrame(activeTerminalTab(state));
+    inputQueue.markUnready(activeTerminalTab(state).id);
     frame.src = activeTerminalTab(state).url;
     render();
   });
@@ -304,8 +399,18 @@ export function mountTerminalPane() {
   );
 
   window.addEventListener("message", (event) => {
-    if (view.hidden) return;
     if (!isTrustedTerminalHotkeySource(event.source, frames.values())) return;
+    if (parseTerminalReadyMessage(event.data)) {
+      for (const [id, frame] of frames) {
+        if (frame && frame.contentWindow === event.source) {
+          inputQueue.markReady(id);
+          flushTerminalInput(id);
+          break;
+        }
+      }
+      return;
+    }
+    if (view.hidden) return;
     const command = parseTerminalHotkeyMessage(event.data);
     if (!command) return;
     applyHotkeyCommand(command);
@@ -329,5 +434,6 @@ export function mountTerminalPane() {
     isLoaded() {
       return state.paneOpened;
     },
+    sendInput,
   };
 }

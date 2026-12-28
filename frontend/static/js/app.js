@@ -6,6 +6,7 @@ import { conversationCompletedSnapshot, planConversationSend } from "./conversat
 import { normalizePreviewPin, previewContent, previewMarkdownDownload, PREVIEW_PIN_STORAGE_KEY } from "./preview-pin.mjs";
 import { normalizePreviewView, previewViewShowsAnalysis } from "./preview-view.mjs";
 import { mountTerminalPane } from "./terminal-pane.mjs";
+import { commandForCursor, parseRunCodeHotkey } from "./fenced-code-run.mjs";
 import { dropIndicatorX, pointerPastDragThreshold, reorderTabs, snapshotTabs, tabDropTarget, tabGapIndex } from "./tab-order.mjs";
 import {
   bindTabPersistenceFlush,
@@ -7230,6 +7231,7 @@ function shortcutGroups() {
         { desc: "shortcuts.previewViews", keys: [IS_MAC ? `${alt}1 / 2 / 3 / 4` : `${alt}⇧1 / 2 / 3 / 4`] },
         { desc: "shortcuts.terminalTabPrevNext", keys: [IS_MAC ? "⌃⌥←" : "Ctrl+Alt+←", IS_MAC ? "⌃⌥→" : "Ctrl+Alt+→"] },
         { desc: "shortcuts.terminalTabSelect", keys: [IS_MAC ? "⌃⌥1–9" : "Ctrl+Alt+1–9"] },
+        { desc: "shortcuts.runCodeBlock", keys: [IS_MAC ? "⌃⌥Enter" : "Ctrl+Alt+Enter"] },
         { desc: "shortcuts.analysisRun", keys: [`${alt}R`] },
         { desc: "shortcuts.jumpDoc", keys: [`${HINT_KEY_SYMBOL}1-9`] },
         { desc: "shortcuts.tabPrevNext", keys: [`${alt}[`, `${alt}]`] },
@@ -10172,6 +10174,38 @@ function handleEditorTabKey(outdent) {
   replaceEditorRange(lineStart, lineEnd, newBlock);
   editor.selectionStart = lineStart;
 }
+
+function cursorHead(editor) {
+  return typeof editor.selectionHead === "number" ? editor.selectionHead : editor.selectionStart;
+}
+
+function runCodeBlockInTerminal(editor) {
+  const result = commandForCursor(editor.value, cursorHead(editor));
+  if (!result.ok) {
+    showRemoteStatus(t(result.reason === "empty" ? "terminal.runEmpty" : "terminal.runNoBlock"));
+    editor.focus();
+    return;
+  }
+  if (el.layout.classList.contains("preview-collapsed")) setPreviewCollapsed(false);
+  setPreviewView("terminal");
+  const restoreFocus = () => editor.focus();
+  terminalPane.sendInput(result.command, { execute: true, restoreFocus });
+  restoreFocus();
+}
+
+document.addEventListener(
+  "keydown",
+  (event) => {
+    if (!parseRunCodeHotkey(event)) return;
+    if (!el.quickOpenOverlay.hidden || !el.contentSearchOverlay.hidden || !el.shortcutsOverlay.hidden) return;
+    const editor = focusedEditingEditor();
+    if (!editor || editor.disabled) return;
+    event.preventDefault();
+    event.stopPropagation();
+    runCodeBlockInTerminal(editor);
+  },
+  true
+);
 
 el.editor.addEventListener("keydown", (e) => {
   if (applyEditorArrow(e, el.editor)) return;

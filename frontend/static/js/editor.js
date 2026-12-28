@@ -85,6 +85,13 @@ export function createEditor(textarea, { onFoldToggle, foldRanges, documentKey =
       const fraction = Math.min(0.999, Math.max(0, raw - Math.floor(raw)));
       return { line, fraction };
     };
+    Object.defineProperty(textarea, "selectionHead", {
+      get() {
+        return textarea.selectionDirection === "backward"
+          ? textarea.selectionStart
+          : textarea.selectionEnd;
+      },
+    });
     textarea.nudgeCaret = (key, modifiers) => {
       const next = moveCaret(textarea.value, textarea.selectionStart, textarea.selectionEnd, key, modifiers);
       if (next.changes) {
@@ -319,6 +326,9 @@ export function createEditor(textarea, { onFoldToggle, foldRanges, documentKey =
     },
     set selectionStart(pos) {
       dispatchSelection(pos, Math.max(pos, view.state.selection.main.to));
+    },
+    get selectionHead() {
+      return view.state.selection.main.head;
     },
     get selectionEnd() {
       return view.state.selection.main.to;
