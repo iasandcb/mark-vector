@@ -1,6 +1,6 @@
 // Right-pane views: markdown Preview, the two analysis tabs, and Terminal.
-// Terminal's iframe is created only after the tab is opened once, then kept
-// mounted so switching away does not drop the session.
+// Terminal iframes are created only after the Terminal panel is opened once,
+// then kept mounted so switching away does not drop a session.
 
 export const PREVIEW_VIEWS = ["preview", "evaluate", "formalize", "terminal"];
 

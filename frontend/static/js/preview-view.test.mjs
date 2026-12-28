@@ -48,12 +48,17 @@ test("the terminal iframe loads on first open and stays mounted afterwards", () 
   });
 });
 
-test("the editor page offers Preview and Terminal tabs and does not load the iframe up front", () => {
+test("the editor page offers Preview and Terminal tabs and does not load an iframe up front", () => {
   assert.match(html, /data-view="preview"/);
   assert.match(html, /data-view="terminal"/);
   assert.match(html, /id="terminal-view"/);
-  assert.match(html, /id="terminal-frame"/);
+  assert.match(html, /id="terminal-frames"/);
+  assert.match(html, /id="terminal-tabs"/);
+  assert.match(html, /id="terminal-add-btn"/);
+  assert.match(html, /id="terminal-address-toggle"/);
   assert.match(html, /id="terminal-url-input"/);
-  const frame = html.split('id="terminal-frame"', 2)[1].split(">", 1)[0];
-  assert.doesNotMatch(frame, /\ssrc=/);
+  assert.doesNotMatch(html, /<iframe[^>]*terminal-frame/);
+  assert.doesNotMatch(html, /id="terminal-open-btn"/);
+  const pane = fs.readFileSync(new URL("./terminal-pane.mjs", import.meta.url), "utf8");
+  assert.doesNotMatch(pane, /window\.open/);
 });
