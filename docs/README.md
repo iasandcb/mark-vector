@@ -7,6 +7,7 @@ mark-vector의 자세한 설명입니다. 설치와 실행, 공개 전 인증 �
 | 문서 | 내용 |
 |---|---|
 | [화면](ui.md) | 3단 레이아웃, 탭, 모바일, 점프 키, 대화로 옆 문서 작성 |
+| [터미널](terminal.md) | 미리보기 칸의 터미널 탭, 단축키, 코드 블록 실행, ttyd 브리지 |
 | [프로젝트 구조](project-structure.md) | 저장소 디렉터리 |
 | [환경 변수](configuration.md) | `backend/.env` 전체 표 |
 | [배포](deploy.md) | 포크를 자기 Fly.io 앱에 띄우는 절차, 시크릿, GitHub Actions |

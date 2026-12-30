@@ -7,6 +7,7 @@
 ## 기능
 
 - [화면](docs/ui.md) — 3단(트리·에디터·미리보기), 탭, 휴대폰에서는 한 화면, 분할 보기에서 대화로 옆 문서를 고칩니다.
+- [터미널](docs/terminal.md) — 미리보기 칸의 로컬 터미널, 칸 안 탭, 단축키, 코드 블록 실행.
 - [문서와 저장](docs/documents-and-storage.md) — 프로젝트·폴더·문서, 시스템 프롬프트, 공용 커스텀 심볼, 여러 브라우저에서 같은 문서, 디스크 형식.
 - [모델](docs/models.md) — 모델 목록과 사고 수준, ChatGPT 플랜, OpenAI 호환 엔드포인트, 새 프로바이더를 코드로 넣는 방법.
 - [수식](docs/math.md) — KaTeX·AsciiMath2 렌더링과 LaTeX에서 AsciiMath2로 바꾸는 자동 변환.
@@ -31,7 +32,7 @@
 - **프론트엔드**: 바닐라 HTML / CSS / JS. FastAPI가 `frontend/`를 함께 서빙합니다.
 - **LLM**: Anthropic, OpenAI, ChatGPT 플랜(API 키 대신 로그인), OpenAI 호환 엔드포인트.
 - **수식**: KaTeX(LaTeX)와 [AsciiMath2](https://github.com/iasandcb/asciimath2).
-- 디렉터리 배치는 [프로젝트 구조](docs/project-structure.md), 화면의 나머지는 [화면](docs/ui.md)에 있습니다.
+- 디렉터리 배치는 [프로젝트 구조](docs/project-structure.md), 화면의 나머지는 [화면](docs/ui.md), 미리보기 칸의 터미널은 [터미널](docs/terminal.md)에 있습니다.
 
 `data/`의 대화, 시스템 프롬프트, 커스텀 심볼, 녹음, YouTube 큐는 실행 중에 생기며 git에 들어가지 않습니다.
 
@@ -93,6 +94,7 @@ Copyright (c) 2026 Changshin Lee. 이 저장소는 [MIT License](LICENSE)입니�
 목차는 [docs/README.md](docs/README.md)입니다.
 
 - [화면](docs/ui.md) — 레이아웃, 탭, 옆 문서 편집
+- [터미널](docs/terminal.md) — 미리보기 칸의 터미널, 단축키, ttyd
 - [프로젝트 구조](docs/project-structure.md) — 저장소 디렉터리
 - [환경 변수](docs/configuration.md) — `backend/.env`
 - [배포](docs/deploy.md) — 포크의 Fly.io 절차
