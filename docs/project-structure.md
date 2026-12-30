@@ -29,6 +29,8 @@ mark-vector/
         terminal-input.mjs  # 터미널 iframe postMessage 대기열
         api.js            # fetch 래퍼 + NDJSON 스트림 파서
         markdown.js        # asciimath-markdown@0.4.2 재export (KaTeX는 index.html, 수식 렌더·받아쓰기)
+  scripts/
+    build-ttyd-index.py   # ttyd index.html에 터미널 iframe 브리지를 넣음
   data/
     system.md             # 공통 시스템 프롬프트 (런타임 생성, git에는 커밋되지 않음)
     custom-symbols.csv    # 공용 커스텀 심볼 (런타임 생성, 기본값은 빈 파일, git에는 커밋되지 않음)
